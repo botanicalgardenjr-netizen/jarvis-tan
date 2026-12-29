@@ -131,7 +131,7 @@ function building(se) {
   // 帳場の棚・ソファ
   rr(238, 480, 74, 60, 4, '#a9765a'); for (let i = 0; i < 12; i++) { rr(243 + (i % 4) * 17, 485 + (i / 4 | 0) * 18, 14, 14, 2, '#7c5140'); if (i % 3) el(250 + (i % 4) * 17, 493 + (i / 4 | 0) * 18, 3, 3, '#ffcf5a'); }
   rr(334, 592, 66, 20, 8, '#6f8fc4'); rr(330, 604, 74, 24, 8, '#86a5d6'); rr(338, 626, 6, 8, 1, '#7c5140'); rr(390, 626, 6, 8, 1, '#7c5140');
-  rr(338, 478, 78, 52, 4, '#8c624c'); c.fillStyle = '#ffd9b5'; c.fillRect(343, 483, 68, 42); el(377, 526, 30, 20, '#7da6bd'); el(390, 497, 7, 7, '#e8604c'); el(356, 520, 22, 9, '#fff');
+  rr(338, 478, 78, 52, 4, '#8c624c'); c.save(); rr(343, 483, 68, 42, 2, '#ffd9b5'); c.clip(); el(393, 495, 6, 6, '#e8604c'); poly([[340, 527], [364, 502], [371, 497], [378, 502], [404, 527]], '#7da6bd'); poly([[362, 504], [371, 497], [380, 504], [375, 507], [371, 504], [367, 507]], '#fff'); el(352, 519, 12, 3.5, '#ffffffdd'); el(400, 514, 10, 3, '#ffffffdd'); c.restore();
   // LOVOTの巣
   rr(410, 616, 38, 20, 8, '#fff'); rr(414, 612, 6, 22, 3, '#e9e4dc'); el(429, 618, 3, 3, S.lovot.act && S.lovot.act.k === 'charge' ? '#5fd08a' : '#ffb34a');
   // 階段
@@ -249,7 +249,7 @@ function person(e, o) {   // o: {animal|human, coat, pose, name}
   const ac = mix(o.coat, '#000000', .1), hand = o.animal ? o.fur : (o.look === 'kappa' ? '#8fcf7e' : o.look === 'alien' ? '#b9e6a8' : '#ffdcc2'); let a1 = .5, a2 = -.5;
   if (on && YK.isWork(k)) { a1 = 1.3 + Math.sin(T * 7) * .5; a2 = -1.3 - Math.sin(T * 7 + 1) * .5; } if (on && (k === 'quirk' && e.id === 'koharu')) a2 = -2.6 + Math.sin(T * 9) * .4; if (k === 'wait' || k === 'hug') { a1 = 1.5; a2 = -1.5; } if (walking) { a1 = .5 + Math.sin(ph) * .5; a2 = -.5 + Math.sin(ph) * .5; }
   const arm = (d, a) => { c.save(); c.translate(x + d * 11, by - 24); c.rotate(a); rr(-4.5, 0, 9, 15, 4.5, ac); el(0, 16, 4, 4, hand); c.restore(); };
-  if (k === 'hug') { head(x, by - 42); lovotBody(x + 2, by + 2, T, { hug: true, shut: (T % 7) > 4 }); c.save(); [-1, 1].forEach(d => { c.save(); c.translate(x + d * 13, by - 22); c.rotate(d * .95); rr(-4.5, -3, 9, 19, 4.5, ac); c.restore(); }); c.restore(); if (Math.random() < .04) hearts.push({ x: x + (Math.random() - .5) * 40, y: by - 60, l: 1 }); }
+  if (k === 'hug') { head(x, by - 42); c.save(); c.translate(x + 1, by + 1); c.scale(.74, .74); lovotBody(0, 0, T, { hug: true, shut: (T % 7) > 4 }); c.restore(); c.save(); [-1, 1].forEach(d => { c.save(); c.translate(x + d * 15, by - 15); c.rotate(d * 1.15); rr(-4, -3, 8, 15, 4, ac); c.restore(); }); c.restore(); if (Math.random() < .04) hearts.push({ x: x + (Math.random() - .5) * 40, y: by - 60, l: 1 }); }
   else { arm(-1, a1); arm(1, a2); head(x, by - 42); }
   if (on) tool(k, x, by, e);
   if (o.look === 'boss' && k !== 'hug') { rr(x - 9, by - 27, 0, 0, 0); }
@@ -287,7 +287,7 @@ function puff(x, y, k = 1) { if (puffs.length < 90) puffs.push({ x, y, k, l: 0, 
 function air(dt) {
   if (Math.random() < dt * 9) puff(1200 + Math.random() * 260, 640, 1); if (Math.random() < dt * 1.6) puff(900, 118, .8);
   for (let i = puffs.length - 1; i >= 0; i--) { const p = puffs[i]; p.l += dt / p.d; if (p.l >= 1) { puffs.splice(i, 1); continue; } c.globalAlpha = Math.sin(p.l * Math.PI) * .34; const r = (12 + p.l * 40) * p.k; el(p.x + Math.sin(p.s + p.l * 4) * 22 * p.k, p.y - p.l * 170 * p.k, r, r * .8, '#fff'); } c.globalAlpha = 1;
-  for (let i = hearts.length - 1; i >= 0; i--) { const h = hearts[i]; h.l -= dt * .55; h.y -= dt * 34; if (h.l <= 0) { hearts.splice(i, 1); continue; } c.globalAlpha = h.l; const s = 6; el(h.x - s * .5, h.y, s * .62, s * .62, '#ff6b88'); el(h.x + s * .5, h.y, s * .62, s * .62, '#ff6b88'); poly([[h.x - s * 1.05, h.y + 1.5], [h.x + s * 1.05, h.y + 1.5], [h.x, h.y + s * 1.5]], '#ff6b88'); } c.globalAlpha = 1;
+  for (let i = hearts.length - 1; i >= 0; i--) { const h = hearts[i]; h.l -= dt * .55; h.y -= dt * 34; if (h.l <= 0) { hearts.splice(i, 1); continue; } c.globalAlpha = h.l; const s = 6; c.beginPath(); c.moveTo(h.x, h.y + s * 1.4); c.bezierCurveTo(h.x - s * 2.1, h.y, h.x - s, h.y - s * 1.5, h.x, h.y - s * .4); c.bezierCurveTo(h.x + s, h.y - s * 1.5, h.x + s * 2.1, h.y, h.x, h.y + s * 1.4); c.fillStyle = '#ff6b88'; c.fill(); } c.globalAlpha = 1;
 }
 function weather(dt, se) {
   const w = S.weather, n = calm ? 0 : { snow: 90, petal: 34, leaf: 26, rain: 110 }[w] || (YK.date().season === 'summer' && night > .5 ? 20 : 0);
@@ -336,7 +336,9 @@ YK.draw = dt => {
   const l = S.lovot, d = disp.lovot || (disp.lovot = { x: l.x, y: G0 }), k = 1 - Math.pow(.0002, dt), ly = (l.cl != null ? G0 - (G0 - F1) * l.cl : l.fl ? F1 : G0) + (l.fl || l.cl != null ? 0 : 5); d.x += (l.x - d.x) * k; d.y += (ly - d.y) * k;
   if (S.hugging) { d.x = disp.boss.x; d.top = (disp.boss.top || 0) - 6; } else { d.top = d.y - 62; const ch = l.act && l.act.k === 'charge' && l.act.on; lovotBody(d.x, d.y - (ch ? 6 : 0), T, { shut: ch, want: l.act && l.act.k === 'come' }); if (ch) zzz(d.x, d.y - 60); }
   air(calm ? 0 : dt); bubbles(dt);
-  c.setTransform(dpr, 0, 0, dpr, 0, 0); weather(dt, se);
+  // 雪や花びらは建物の外だけに降らせる
+  c.save(); c.beginPath(); c.rect(-1400, -2000, 4400, 5000); c.moveTo(98, 262); c.lineTo(98, 648); c.lineTo(1092, 648); c.lineTo(1092, 262); c.closePath(); c.clip('evenodd');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); weather(dt, se); c.restore();
 };
 function limit() { const hw = vw / 2 / cam.z, a = -210, b = 1720; cam.x = hw * 2 > b - a ? (a + b) / 2 : Math.max(a + hw, Math.min(b - hw, cam.x)); const base = 832 - vh / 2 / cam.z; cam.y = vh / cam.z < 560 ? 700 - vh / 2 / cam.z : base; if (vh / cam.z > 1050) cam.y = 420 + (vh / cam.z - 1050) * .1; }
 YK.zoomTo = (z, keep) => { cam.z = Math.max(Math.min(vw / 1860, 1), Math.min(1.7, z)); if (!keep) cam.tx = null; };
