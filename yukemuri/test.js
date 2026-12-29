@@ -43,7 +43,7 @@ for (let i = 0; i < 3; i++) { const S = YK.newGame({ seed: 11 + i, yearEnd: true
   const card = S.cards.find(x => x.t === 'snow'); assert.ok(card); YK.answer(card.id, i); if (i === 0) assert.ok(S.snowPlay); if (i === 1) assert.ok(S.mods.yukimi); if (i === 2) { assert.equal(S.mode, 'closed'); YK.tick(600); assert.ok(!S.guests.some(g => g.D === S.D)); } YK.tick(3000); }
 
 // もちみみ: お客さんが着く間は玄関で抱っこ待ち。余白のある日は畳でぺたーん。夜は耳のおふとん
-{ const S = YK.newGame({ seed: 9 }), seen = {}; for (let i = 0; i < 6000; i++) { YK.tick(4); const m = S.mimi.act; if (m && m.on) { seen[m.k] = 1; if (m.k === 'greet') assert.ok(S.guests.some(g => g.phase === 'in')); if (m.k === 'flop') assert.ok(m.p.startsWith('room')); } } assert.ok(seen.greet && seen.flop && seen.doze && seen.roam); }
+{ const S = YK.newGame({ seed: 9 }), seen = {}; let x0 = null; for (let i = 0; i < 6000; i++) { YK.tick(4); const m = S.mimi.act; if (S.mimi.beg > S.D * 1440 + S.min) { seen.beg = 1; if (x0 != null) assert.equal(S.mimi.x, x0); x0 = S.mimi.x; } else x0 = null; if (m && m.on) { seen[m.k] = 1; if (m.k === 'greet') assert.ok(S.guests.some(g => g.phase === 'in')); if (m.k === 'flop') assert.ok(m.p.startsWith('room')); } } assert.ok(seen.beg && seen.greet && seen.flop && seen.doze && seen.roam); }
 
 // 以前の記録も引き継げる
 { YK.newGame({ seed: 8 }); YK.S.mimi.name = 'ぽ'; const old = JSON.parse(JSON.stringify(YK.S).replace(/mimi/g, 'lovot').replace(/もちみみ/g, 'LOVOT')); const S = YK.load(old); assert.equal(S.mimi.name, 'ぽ'); assert.ok(!JSON.stringify(S).includes('LOVOT')); YK.tick(3000); }
