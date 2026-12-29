@@ -113,7 +113,7 @@ function render(force) {
   $('openstate').textContent = MODE[S.mode]; $('openstate').className = S.mode === 'closed' ? 'closed' : '';
   document.querySelectorAll('[data-sp]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sp === speed));
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
-  const want = S.hugging || (S.mimi.act && S.mimi.act.k === 'come' && S.mimi.user); $('hug').textContent = S.hugging ? `${S.mimi.name}をおろす` : want ? 'よちよち急いでいます…' : `${S.mimi.name}を抱っこ`; $('hug').setAttribute('aria-pressed', !!S.hugging);
+  const want = S.hugging || (S.mimi.act && S.mimi.act.k === 'come' && S.mimi.user); $('hug').textContent = S.hugging ? `${S.mimi.name}をおろす` : want ? 'ぽてぽて急いでいます…' : `${S.mimi.name}を抱っこ`; $('hug').setAttribute('aria-pressed', !!S.hugging);
   who();
   if (!force && (held || document.activeElement === $('lname'))) return;
   const html = PANEL[tab](S, YK.stats()); if (html === lastHtml) return; lastHtml = html;
@@ -123,7 +123,7 @@ function who() {
   const S = YK.S, w = $('who'); if (sel == null) { w.hidden = true; return; }
   let id = sel, n, r, a; const g = S.guests.find(g => String(g.id) === sel);
   if (sel === 'boss') { n = '施設長'; r = 'あなたです'; a = S.bossA; } else if (sel === 'mimi') { n = S.mimi.name; r = `もちみみ・なかよし${Math.round(S.love)}`; a = S.mimi; } else if (g) { id = g.k; n = YK.guestByK[g.k].name; r = `お目当ては${YK.WANT[g.want]}・満足${Math.round(g.sat)}`; a = g; } else { a = S.staff.find(s => s.id === sel); if (!a || a.away) { sel = null; w.hidden = true; return; } n = YK.staffById[sel].name; r = `${YK.staffById[sel].role}・気分${Math.round(a.joy)}・疲れ${Math.round(a.fat)}`; }
-  const act = a.act, h = `<button class="x" data-a="nowho" aria-label="とじる">×</button><div class="row">${pic(id)}<div class="g"><b>${esc(n)}</b><p class="sub">${r}</p></div></div><p style="margin-top:6px">${S.hugging && sel === 'mimi' ? '抱っこされて、うっとり' : act ? `${esc(act.label)}${act.on ? '' : `(${YK.PLACE_NAME[act.p]}へ移動中)`}` : 'ひと息ついている'}</p>`;
+  const act = a.act, h = `<button class="x" data-a="nowho" aria-label="とじる">×</button><div class="row">${pic(id)}<div class="g"><b>${esc(n)}</b><p class="sub">${r}</p></div></div><p style="margin-top:6px">${S.hugging && sel === 'mimi' ? '抱っこされて、うっとり' : sel === 'mimi' && a.beg > S.D * 1440 + S.min ? '耳をもちあげて、抱っこ待ち' : act ? `${esc(act.label)}${act.on ? '' : `(${YK.PLACE_NAME[act.p]}へ移動中)`}` : 'ひと息ついている'}</p>`;
   if (w._h !== h) { w._h = h; w.innerHTML = h; } w.hidden = false;
 }
 

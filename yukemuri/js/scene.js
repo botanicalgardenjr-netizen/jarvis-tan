@@ -179,7 +179,7 @@ function building(se) {
   rr(334, 592, 66, 20, 8, '#6f8fc4'); rr(330, 604, 74, 24, 8, '#86a5d6'); rr(338, 626, 6, 8, 1, '#7c5140'); rr(390, 626, 6, 8, 1, '#7c5140');
   rr(338, 478, 78, 52, 4, '#8c624c'); c.save(); rr(343, 483, 68, 42, 2, '#ffd9b5'); c.clip(); el(393, 495, 6, 6, '#e8604c'); poly([[340, 527], [364, 502], [371, 497], [378, 502], [404, 527]], '#7da6bd'); poly([[362, 504], [371, 497], [380, 504], [375, 507], [371, 504], [367, 507]], '#fff'); el(352, 519, 12, 3.5, '#ffffffdd'); el(400, 514, 10, 3, '#ffffffdd'); c.restore();
   // もちみみの寝床
-  el(429, 633, 30, 6, '#b98a5c'); el(429, 630, 26, 4.5, '#fff3e2'); rr(399, 630, 60, 7, 3.5, '#c79a66');
+  { const x = YK.PLACES.nest.x; el(x, 634, 33, 7, '#b98a5c'); el(x, 631, 29, 5, '#fff3e2'); rr(x - 32, 632, 64, 7, 3.5, '#c79a66'); }
   // 階段
   const st = YK.STAIR; for (let i = 0; i < 9; i++) { const x = st[0] + 6 + i * 11.4, y = 622 - i * 21.4; rr(x, y, 24, 9, 2, '#a9765a'); c.fillStyle = '#7c514055'; c.fillRect(x + 4, y + 9, 7, G0 - y - 9); } line(st[0] - 2, 590, st[1] + 6, 398, '#8f5f49', 6);
   // 食堂
@@ -259,46 +259,50 @@ function humanHead(o, x, y, shut) {
   if (L === 'bungo') { el(x, y + 6, 6, 2, hair); } if (L === 'salary' || L === 'manga') { c.strokeStyle = '#444'; c.lineWidth = 1.4; [-6, 6].forEach(d => { c.beginPath(); c.arc(x + d, y + 1, 5, 0, TAU); c.stroke(); }); }
   if (L === 'ghost') poly([[x - 7, y - 16], [x, y - 25], [x + 7, y - 16]], '#fff'); if (L === 'idol') { el(x - 15, y - 11, 6, 4, '#ffcf5a', .6); el(x - 7, y - 16, 6, 4, '#ffcf5a', .6); }
 }
-// もちみみ: 大きな頭、ぽてぽての胴、床まで届く幅広の垂れ耳。(x, y) は足もと
-const MILK = '#e6ccb0', MILK2 = '#d3b393', PEACH = '#ffc9cb';
-function ear(x, y, d, rot) {           // d: -1 左 / 1 右
+// もちみみ: 垂れ耳のある、小さなもちもち。頭と胴の境目はなく、ひとつのかたまり。(x, y) は足もと、背は施設長の半分くらい
+const MILK = '#ecd5bb', MILK2 = '#d6b697', PEACH = '#ffc9cb', CREAM = '#fff3e2';
+const hopAt = p => { p -= Math.floor(p); return p < .55 ? Math.sin(p / .55 * Math.PI) : p < .8 ? -Math.sin((p - .55) / .25 * Math.PI) * .45 : 0; };   // ぽて(1) → むにっ(-.45) → ……(0)
+function mimiEar(x, y, d, rot, back) { // 頭の側面に沿って、重さで垂れる幅広の耳。d: -1 左 / 1 右、rot: 外へ持ち上がる角度
   c.save(); c.translate(x, y); c.scale(d, 1); c.rotate(-rot);
-  el(4, 25, 8.6, 27.5, MILK2, -.13); el(4.4, 27, 4.5, 20.5, PEACH, -.13);   // 頭の横から、すとんと落ちる細長い耳
+  c.beginPath(); c.moveTo(-5, 0); c.bezierCurveTo(-1, -3.6, 5, -1, 7.4, 6); c.bezierCurveTo(10.4, 14, 11.4, 25.4, 5.4, 26); c.bezierCurveTo(-.4, 26.4, -.4, 18, -.8, 12); c.bezierCurveTo(-1.2, 7.4, -3.6, 4, -5, 0); c.closePath(); c.fillStyle = MILK2; c.fill();
+  const open = Math.max(0, Math.min(1, back)); if (open > .05) { c.globalAlpha *= open; el(5, 15.8, 3.5, 7.8, PEACH, -.12); c.globalAlpha /= open; }
   c.restore();
 }
-function mimiFace(x, y, shut) {
-  if (shut) { c.strokeStyle = '#4a3431'; c.lineWidth = 2; c.lineCap = 'round'; [-8, 8].forEach(d => { c.beginPath(); c.arc(x + d, y - 1, 3.4, .1 * Math.PI, .9 * Math.PI); c.stroke(); }); }
-  else [-8, 8].forEach(d => { el(x + d, y, 3.3, 4.1, '#2b2430'); el(x + d - 1, y - 1.6, 1.3, 1.4, '#fff'); });
-  const a = c.globalAlpha; c.globalAlpha = a * .6; el(x - 13.5, y + 6, 3.4, 2.1, '#ff9d9d'); el(x + 13.5, y + 6, 3.2, 2, '#ff9d9d'); c.globalAlpha = a;
-  el(x, y + 5.4, 1.9, 1.3, '#a8706a'); c.beginPath(); c.arc(x - 1.7, y + 7.4, 1.7, 0, Math.PI); c.moveTo(x + 3.4, y + 7.4); c.arc(x + 1.7, y + 7.4, 1.7, 0, Math.PI); c.strokeStyle = '#8a5a52'; c.lineWidth = 1.1; c.stroke();
+function mimiFace(x, y, shut) {        // 中央下寄りに、ちょこん
+  if (shut) { c.strokeStyle = '#4a3431'; c.lineWidth = 1.5; c.lineCap = 'round'; [-5.4, 5.4].forEach(d => { c.beginPath(); c.arc(x + d, y - .8, 2.2, .1 * Math.PI, .9 * Math.PI); c.stroke(); }); }
+  else [-5.4, 5.4].forEach(d => { el(x + d, y, 2, 2.5, '#2b2430'); el(x + d - .6, y - 1, .75, .8, '#fff'); });
+  const a = c.globalAlpha; c.globalAlpha = a * .7; el(x - 9, y + 3.4, 2.8, 1.7, '#ff9d9d'); el(x + 9, y + 3.4, 2.8, 1.7, '#ff9d9d'); c.globalAlpha = a;
+  c.beginPath(); c.arc(x - 1.2, y + 2.6, 1.2, 0, Math.PI); c.moveTo(x + 2.4, y + 2.6); c.arc(x + 1.2, y + 2.6, 1.2, 0, Math.PI); c.strokeStyle = '#8a5a52'; c.lineWidth = 1.1; c.lineCap = 'round'; c.stroke();
 }
-const starMark = (x, y) => [[0, -2.6], [-4, 1], [4, 1]].forEach(p => el(x + p[0], y + p[1], 1.5, 1.5, '#fff6df'));   // ひたいの三つ星
+function mochi(w, h) {                 // 下ぶくれの、ころんとした輪郭
+  c.beginPath(); c.moveTo(0, -h); c.bezierCurveTo(w * .8, -h, w * .98, -h * .66, w, -h * .34); c.bezierCurveTo(w * 1.08, -h * .04, w * .75, 0, 0, 0); c.bezierCurveTo(-w * .75, 0, -w * 1.08, -h * .04, -w, -h * .32); c.bezierCurveTo(-w * .98, -h * .66, -w * .8, -h, 0, -h); c.closePath();
+}
 function mimiBody(x, y, t, o = {}) {
-  const scarf = ['#f28d9e', '#7fb7d8', '#ffc65c', '#9bcf9a'][S.mimi.suit || 0], shut = o.shut || (o.blink !== 0 && (t % 4.2) < .14);
-  if (o.pose === 'flop') {             // 畳にぺたーん
-    const br = Math.sin(t * 1.6) * .8; el(x, y + 1, 50, 4, '#0000001c');
-    [-1, 1].forEach(d => { c.beginPath(); c.moveTo(x + d * 10, y - 13); c.bezierCurveTo(x + d * 26, y - 17, x + d * 50, y - 12, x + d * 54, y - 5); c.bezierCurveTo(x + d * 55, y + 2, x + d * 30, y + 2, x + d * 10, y); c.closePath(); c.fillStyle = MILK2; c.fill(); el(x + d * 34, y - 5.5, 15, 3.6, PEACH, d * .1); });
-    el(x + 1, y - 17 - br, 15, 13 + br, MILK2); el(x + 1, y - 29 - br, 4.5, 4, '#fff6ea');
-    el(x, y - 11, 21, 12.5, MILK); mimiFace(x, y - 10, (t % 9) > 1.6); starMark(x, y - 20); return;
+  const scarf = ['#f28d9e', '#7fb7d8', '#ffc65c', '#9bcf9a'][S.mimi.suit || 0], shut = o.shut || (o.blink !== 0 && (t % 4.2) < .14), pose = o.pose || 'stand';
+  const hat = hy => { if (YK.nyIndex() === 2) { rr(-8, hy - 6, 16, 7, 3, '#d8302f'); el(-4, hy - 2.6, 1.8, 1.8, '#ffd34d'); el(4, hy - 2.6, 1.8, 1.8, '#ffd34d'); } };
+  if (pose === 'flop') {               // 畳にぺたーん。おもちがとけたところ
+    const br = Math.sin(t * 1.6) * .6; el(x, y + 1, 34, 3, '#0000001c'); c.save(); c.translate(x, y);
+    [-1, 1].forEach(d => { c.beginPath(); c.moveTo(d * 8, -13); c.bezierCurveTo(d * 18, -15, d * 36, -10, d * 38, -4); c.bezierCurveTo(d * 38, 1, d * 22, 1, d * 8, 0); c.closePath(); c.fillStyle = MILK2; c.fill(); el(d * 26, -4.6, 8.5, 2.6, PEACH, d * .12); });
+    mochi(20, 18 + br); c.fillStyle = MILK; c.fill(); mimiFace(0, -7, (t % 9) > 1.6); hat(-17 - br); c.restore(); return;
   }
-  if (o.pose === 'doze') {             // 耳のおふとん
-    const br = Math.sin(t * 1.4) * 1.2; el(x + 6, y + 1, 36, 4, '#0000001c');
-    c.beginPath(); c.moveTo(x - 36, y - 5); c.bezierCurveTo(x - 34, y - 13, x - 12, y - 11, x, y - 6); c.lineTo(x, y); c.lineTo(x - 30, y); c.quadraticCurveTo(x - 37, y, x - 36, y - 5); c.fillStyle = PEACH; c.fill();
-    el(x + 18, y - 11, 17, 11, MILK); el(x - 9, y - 14, 20, 15.5, MILK); mimiFace(x - 11, y - 12, true); starMark(x - 11, y - 24);
-    c.beginPath(); c.moveTo(x + 1, y - 28); c.bezierCurveTo(x + 16, y - 33 - br, x + 40, y - 24 - br, x + 41, y - 5); c.quadraticCurveTo(x + 40, y + 1, x + 30, y); c.quadraticCurveTo(x + 14, y + 1, x + 9, y - 6); c.quadraticCurveTo(x + 12, y - 18, x + 1, y - 28); c.closePath(); c.fillStyle = MILK2; c.fill();
-    c.beginPath(); c.moveTo(x + 5, y - 25); c.quadraticCurveTo(x + 16, y - 16, x + 12, y - 5); c.strokeStyle = PEACH; c.lineWidth = 4; c.lineCap = 'round'; c.stroke(); return;
+  if (pose === 'doze') {               // 耳のおふとん
+    const br = Math.sin(t * 1.4) * .8; el(x, y + 1, 25, 3, '#0000001c'); c.save(); c.translate(x, y);
+    c.beginPath(); c.moveTo(-6, -8); c.bezierCurveTo(-16, -9, -27, -7, -27, -2.5); c.bezierCurveTo(-27, 1, -14, 0, -4, 0); c.closePath(); c.fillStyle = PEACH; c.fill();
+    c.save(); c.translate(1, 0); mochi(21, 21 + br); c.fillStyle = MILK; c.fill(); c.restore(); mimiFace(-6, -7.5, true);
+    c.beginPath(); c.moveTo(2, -20 - br); c.bezierCurveTo(13, -23 - br, 24, -15, 25, -4); c.bezierCurveTo(25, 1, 17, 1, 12, 0); c.bezierCurveTo(7, -1, 8, -7, 7, -11); c.bezierCurveTo(6, -15, 3, -16, 2, -20 - br); c.closePath(); c.fillStyle = MILK2; c.fill();
+    c.beginPath(); c.moveTo(4.6, -16.5); c.quadraticCurveTo(9.6, -10, 9.6, -3); c.strokeStyle = PEACH; c.lineWidth = 2; c.lineCap = 'round'; c.stroke(); hat(-20); c.restore(); return;
   }
-  const hug = o.pose === 'hug', walk = o.pose === 'walk', w = walk ? Math.sin(t * 9) : 0, flap = o.happy ? .42 + Math.sin(t * 15) * .36 : .03 + Math.sin(t * 2) * .025 + Math.abs(w) * .08;
-  if (!hug) el(x, y + 1, 19, 4, '#00000022');
-  c.save(); c.translate(x, y); c.rotate(w * .075); if (!hug) c.translate(0, -Math.abs(w) * 2 + Math.sin(t * 2.4) * .4);
-  if (!hug) [-1, 1].forEach(d => el(d * 7, -2 - Math.max(0, d * w) * 3, 6.4, 4, MILK2));
-  el(0, -12, 14, 12.5, MILK); el(0, -9.5, 8.5, 8.5, '#fff3e2');
-  ear(-18, -56, -1, flap); ear(18, -56, 1, flap);
-  if (!hug) [-1, 1].forEach(d => { const up = o.want ? 1.95 + Math.sin(t * 5) * .12 : .55 + w * d * .3; c.save(); c.translate(d * 11, -18); c.rotate(-d * up); el(0, 6, 4, 7.5, MILK); el(0, 11, 3, 2.6, '#fff3e2'); c.restore(); });
-  rr(-10, -23, 20, 6, 3, scarf); poly([[3, -19], [11, -11], [2, -12]], scarf);
-  el(0, -40, 23.5, 20, MILK2); el(-.8, -41, 22.4, 18.8, MILK); mimiFace(0, -39, shut); starMark(0, -52);
-  if (YK.nyIndex() === 2) { rr(-14, -67, 28, 11, 5, '#d8302f'); el(-7, -61, 3, 3, '#ffd34d'); el(7, -61, 3, 3, '#ffd34d'); rr(-9, -57, 18, 3, 1, '#fff'); }
-  c.restore();
+  // ふだん・ぽてぽて・抱っこ待ち・抱っこ。耳は体より少し遅れて、ふよふよ動く
+  const hug = pose === 'hug', p = pose === 'walk' ? t * (o.cad || 1.2) : 0, hop = hopAt(p), late = hopAt(p - .2), side = Math.floor(p) % 2 ? 1 : -1, tilt = Math.max(0, hop) * side * .09, lag = Math.max(0, late) * side * .16, idle = Math.sin(t * 2.2);
+  const lift = o.want ? 1.5 + Math.sin(t * 5) * .16 : o.happy ? .5 + Math.sin(t * 13) * .32 : .02 + idle * .025 + (pose === 'walk' ? Math.max(0, late) * .42 : 0);
+  if (!hug) el(x, y + 1, 17 - Math.max(0, hop) * 3, 3, '#00000022');
+  c.save(); c.translate(x, y - Math.max(0, hop) * 4.5); c.rotate(tilt); c.scale(1 - hop * .07 - idle * .008, 1 + hop * .09 + idle * .012);
+  [-1, 1].forEach(d => el(d * 6.5, hug ? .6 : -.6, 4, 2.4, MILK2));                 // 足は小さな突起
+  mochi(18, 36); c.fillStyle = MILK; c.fill(); c.save(); c.clip(); el(0, 1, 10.5, 8, CREAM);
+  c.beginPath(); c.moveTo(-20, -11.5); c.quadraticCurveTo(0, -4.5, 20, -11.5); c.strokeStyle = scarf; c.lineWidth = 3.8; c.stroke(); c.restore();
+  poly([[3, -8], [9.5, -2.2], [3, -3.2]], scarf);
+  if (!hug) [-1, 1].forEach(d => el(d * (o.want ? 15.5 : 13.5), o.want ? -14 - Math.sin(t * 5) : -6.5, 2.6, 3.2, o.want ? CREAM : MILK2, d * (o.want ? .7 : -.4)));   // 手も小さな突起
+  mimiFace(0, -17.5, shut); [-1, 1].forEach(d => mimiEar(d * 12.4, -30.5, d, lift + d * lag, (lift - .15) * 2.2)); hat(-35); c.restore();
 }
 function person(e, o) {   // o: {animal|human, coat, pose, name}
   const d = disp[e.id] || (disp[e.id] = { x: e.x, y: G0 }), act = e.act || {}, on = act.on, k = act.k, bath = on && act.p === 'bath' && ['bath', 'soak'].includes(k);
@@ -324,7 +328,9 @@ function person(e, o) {   // o: {animal|human, coat, pose, name}
   const ac = mix(o.coat, '#000000', .1), hand = o.animal ? o.fur : (o.look === 'kappa' ? '#8fcf7e' : o.look === 'alien' ? '#b9e6a8' : '#ffdcc2'); let a1 = .5, a2 = -.5;
   if (on && YK.isWork(k)) { a1 = 1.3 + Math.sin(T * 7) * .5; a2 = -1.3 - Math.sin(T * 7 + 1) * .5; } if (on && (k === 'quirk' && e.id === 'koharu')) a2 = -2.6 + Math.sin(T * 9) * .4; if (k === 'wait' || k === 'hug') { a1 = 1.5; a2 = -1.5; } if (walking) { a1 = .5 + Math.sin(ph) * .5; a2 = -.5 + Math.sin(ph) * .5; }
   const arm = (d, a) => { c.save(); c.translate(x + d * 11, by - 24); c.rotate(a); rr(-4.5, 0, 9, 15, 4.5, ac); el(0, 16, 4, 4, hand); c.restore(); };
-  if (k === 'hug') { head(x, by - 42); c.save(); c.translate(x + 1, by + 1); c.scale(.64, .64); mimiBody(0, 0, T, { pose: 'hug', happy: (T % 5) < 2.4, shut: (T % 7) > 4 }); c.restore(); c.save(); [-1, 1].forEach(d => { c.save(); c.translate(x + d * 15, by - 15); c.rotate(d * 1.15); rr(-4, -3, 8, 15, 4, ac); c.restore(); }); c.restore(); if (Math.random() < .04) hearts.push({ x: x + (Math.random() - .5) * 40, y: by - 60, l: 1 }); }
+  if (k === 'hug') {                     // 胸もとに、すっぽり
+    c.save(); c.translate(x, by - 3); c.rotate(Math.sin(T * 1.3) * .035); c.scale(.86, .86); mimiBody(0, 0, T, { pose: 'hug', happy: (T % 5) < 2.4, shut: (T % 7) > 4 }); c.restore(); head(x, by - 44);
+    [-1, 1].forEach(d => { c.beginPath(); c.moveTo(x + d * 13, by - 21); c.quadraticCurveTo(x + d * 22, by - 9, x + d * 9, by - 4.5); c.strokeStyle = ac; c.lineWidth = 7.5; c.lineCap = 'round'; c.stroke(); el(x + d * 6, by - 4, 3.6, 3.4, hand); }); if (Math.random() < .04) hearts.push({ x: x + (Math.random() - .5) * 40, y: by - 60, l: 1 }); }
   else { arm(-1, a1); arm(1, a2); head(x, by - 42); }
   if (on) tool(k, x, by, e);
   if (o.look === 'boss' && k !== 'hug') { rr(x - 9, by - 27, 0, 0, 0); }
@@ -408,10 +414,12 @@ YK.draw = dt => {
   ppl.filter(p => !inBath(p[0]) && behind(p[0])).forEach(p => person(...p)); furnitureFront(se);
   ppl.filter(p => !inBath(p[0]) && !behind(p[0])).forEach(p => person(...p));
   if (S.helper) sparrow(S.helper);
-  const l = S.mimi, d = disp.mimi || (disp.mimi = { x: l.x, y: G0 }), k = 1 - Math.pow(.0002, dt), ly = (l.cl != null ? G0 - (G0 - F1) * l.cl : l.fl ? F1 : G0) + (l.fl || l.cl != null ? 0 : 5); d.x += (l.x - d.x) * k; d.y += (ly - d.y) * k;
-  if (S.hugging) { d.x = disp.boss.x; d.top = (disp.boss.top || 0) - 6; } else { const a = l.act || {}, on = a.on, pose = on && a.k === 'flop' ? 'flop' : on && a.k === 'doze' ? 'doze' : a.k && !on ? 'walk' : 'stand';
-    const want = a.k === 'come' || (a.k === 'greet' && on), petted = S.staff.some(e => !e.away && e.act && e.act.k === 'pet' && e.act.on && Math.abs(e.x - l.x) < 60 && e.fl === l.fl);
-    d.top = d.y - (pose === 'flop' || pose === 'doze' ? 34 : 68); mimiBody(d.x, d.y - (pose === 'doze' ? 5 : 0), T, { pose, want, happy: want || petted }); if (pose === 'doze') zzz(d.x, d.y - 34); }
+  const l = S.mimi, d = disp.mimi || (disp.mimi = { x: l.x, y: G0 }), k = 1 - Math.pow(.0002, dt), ly = (l.cl != null ? G0 - (G0 - F1) * l.cl : l.fl ? F1 : G0) + (l.fl || l.cl != null ? 0 : 5); 
+  const slow = l.act && !l.act.on && !['come', 'greet'].includes(l.act.k), cad = slow ? 1.2 : 2.8, beg = l.beg > S.D * 1440 + S.min;   // ゆっくりの時は、はねている間だけ進む
+  const kx = Math.abs(l.x - d.x) > 260 ? 1 : slow && !beg ? (T * cad % 1 < .55 ? 1 - Math.pow(.004, dt) : 0) : k; d.x += (l.x - d.x) * kx; d.y += (ly - d.y) * (l.cl != null ? Math.max(kx, k * .5) : k);
+  if (S.hugging) { d.x = disp.boss.x; d.top = (disp.boss.top || 0) - 6; } else { const a = l.act || {}, on = a.on, pose = on && a.k === 'flop' ? 'flop' : on && a.k === 'doze' ? 'doze' : a.k && !on && !beg ? 'walk' : 'stand';
+    const want = beg || (a.k === 'come' && Math.abs(S.bossA.x - l.x) < 160) || (a.k === 'greet' && on), petted = S.staff.some(e => !e.away && e.act && e.act.k === 'pet' && e.act.on && Math.abs(e.x - l.x) < 60 && e.fl === l.fl);
+    d.top = d.y - (pose === 'flop' || pose === 'doze' ? 24 : 40); mimiBody(d.x, d.y - (pose === 'doze' ? 12 : 0), T, { pose, want, cad, happy: petted || a.k === 'come' }); if (pose === 'doze') zzz(d.x - 6, d.y - 32); }
   air(calm ? 0 : dt); bubbles(dt);
   // 雪や花びらは建物の外だけに降らせる
   c.save(); c.beginPath(); c.rect(-1400, -2000, 4400, 5000); c.moveTo(98, 262); c.lineTo(98, 648); c.lineTo(1092, 648); c.lineTo(1092, 262); c.closePath(); c.clip('evenodd');
@@ -430,7 +438,7 @@ const cache = {};
 YK.avatar = id => {
   if (cache[id]) return cache[id]; const oc = c, k = document.createElement('canvas'); k.width = k.height = 112; c = k.getContext('2d'); c.scale(2, 2); const s0 = S; S = YK.S; const s = YK.staffById[id], g = YK.guestByK[id];
   el(28, 28, 28, 28, s ? mix(s.coat, '#ffffff', .62) : g ? mix(g.cloth, '#ffffff', .6) : '#ffdfa0');
-  if (id === 'mimi') { c.save(); c.translate(28, 56); c.scale(.86, .86); mimiBody(0, 0, 1, { blink: 0 }); c.restore(); } else if (s) animalHead(s.kind, s.fur, 28, 33, 0, 0); else if (g) humanHead({ look: g.look }, 28, 32, 0); else humanHead(HUMAN, 28, 32, 2);
+  if (id === 'mimi') { c.save(); c.translate(28, 51); c.scale(1.22, 1.22); mimiBody(0, 0, 1, { blink: 0 }); c.restore(); } else if (s) animalHead(s.kind, s.fur, 28, 33, 0, 0); else if (g) humanHead({ look: g.look }, 28, 32, 0); else humanHead(HUMAN, 28, 32, 2);
   c = oc; S = s0; const u = k.toDataURL(); if (id !== 'mimi') cache[id] = u; return u;
 };
 })();

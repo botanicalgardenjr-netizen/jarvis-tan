@@ -422,19 +422,23 @@ function stepMimi(dt) {
   const night = h >= 22 || h < 6.5;
   // お客さんが着いたら、寝ていても起き上がって玄関へ。両手を広げて抱っこ待ち
   const coming = !night && S.guests.some(g => g.phase === 'in');
-  if (coming && !(l.act && ['come', 'greet'].includes(l.act.k))) { if (l.act && l.act.on && ['flop', 'doze'].includes(l.act.k)) say(l, 'むくっ', 2); start(l, 'greet', 'lobby', 999, '両手をひろげて抱っこ待ち', { dx: -25 }); l.user = false; }
+  if (coming && !(l.act && ['come', 'greet'].includes(l.act.k))) { if (l.act && l.act.on && ['flop', 'doze'].includes(l.act.k)) say(l, 'むくっ', 2); start(l, 'greet', 'lobby', 999, '耳をもちあげて、抱っこ待ち', { dx: -25 }); l.user = false; }
   if (!coming && l.act && l.act.k === 'greet') l.act = null;
   if (!l.act || (night && !['doze', 'come'].includes(l.act.k))) {
     const free = [0, 1, 2, 3].filter(i => !S.guests.some(g => g.room === i));
     if (night || rnd() < .14) start(l, 'doze', 'nest', night ? 999 : 45, '自分の耳をおふとんにして、すやすや');
     else if (YK.stats().slack > 45 && free.length && rnd() < .55) start(l, 'flop', 'room' + pick(free), range(60, 100), '畳に耳をひろげて、ぺたーん', { dx: 0 });
     else if (S.snowDay && rnd() < .5) start(l, 'roam', 'garden', range(30, 60), '雪に耳のあとをつける', { dx: range(-20, 40) });
-    else { const who = pick(present().concat([S.bossA])), p = who && who.act && !['bath', 'out'].includes(who.act.p) ? who.act.p : pick(['lobby', 'dining', 'sofa', 'landing', 'garden']); start(l, 'roam', p, range(18, 40), pick(['よちよちついて歩く', 'じっと見つめる', '自分の耳をちょっと踏む', 'なにかを拾う']), { dx: ((who && who.act && who.act.dx) || 0) - 34 }); }
+    else { const who = rnd() < .45 ? S.bossA : pick(present().concat([S.bossA])), p = who && who.act && !['bath', 'out'].includes(who.act.p) ? who.act.p : pick(['lobby', 'dining', 'sofa', 'landing', 'garden']); start(l, 'roam', p, range(18, 40), pick(['ぽてぽてついて歩く', 'じっと見つめる', '自分の耳をちょっと踏む', 'なにかを拾う']), { dx: ((who && who.act && who.act.dx) || 0) - 34 }); }
   }
   if (!night && l.act.k === 'doze' && l.act.dur > 500) l.act = null;
   if (!l.act) return;
-  const t = l.act;
-  if (!t.on) { if (walk(l, dt, t.k === 'come' ? 20 : t.k === 'greet' ? 15 : 7)) { t.on = true; if (rnd() < .15) say(l, t.k === 'flop' ? 'ぺたーん' : t.k === 'greet' ? '（だっこ？）' : pick(['もきゅ', 'むいむい', '（だっこ？）', 'ぷぅ'])); } return; }
+  const t = l.act, b = S.bossA;
+  // 施設長が通りかかると、立ち止まって耳を持ち上げ、抱っこ待ち
+  if (t.k === 'roam' && l.cl == null && b.cl == null && b.fl === l.fl && Math.abs(b.x - l.x) < 130 && !(b.act && ['bath', 'sleep', 'nap', 'soak'].includes(b.act.k)) && now() > (l.beg || 0) + 50) { l.beg = now() + 22; say(l, '（だっこ？）', 2.5); }
+  if (l.beg > now() && t.k === 'roam') return;
+  if (l.beg > now()) l.beg = now();
+  if (!t.on) { if (walk(l, dt, t.k === 'come' ? 20 : t.k === 'greet' ? 15 : t.k === 'roam' ? 3.5 : 5.5)) { t.on = true; if (rnd() < .15) say(l, t.k === 'flop' ? 'ぺたーん' : t.k === 'greet' ? '（だっこ？）' : pick(['もきゅ', 'むいむい', '（だっこ？）', 'ぷぅ'])); } return; }
   if (t.k === 'come') { const b = S.bossA; if (b.act && b.act.k === 'wait' && b.act.on) { S.hugging = true; b.act.k = 'hug'; b.act.label = `${l.name}を抱っこ中`; b.act.dur = 45; if (l.user) stamp('hug'); say(b, pick(['よしよし', 'あったかいなあ', '重さがちょうどいい', '耳まで抱っこ'])); emit('hug'); } else if (!b.act || b.act.k !== 'wait') l.act = null; return; }
   if ((t.dur -= dt) <= 0) l.act = null;
 }
