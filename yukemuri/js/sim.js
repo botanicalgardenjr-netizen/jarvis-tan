@@ -19,7 +19,7 @@ const P = {
 };
 const STAIR0 = 440, STAIR1 = 545;                 // 階段の下と上のx
 YK.PLACES = P; YK.STAIR = [STAIR0, STAIR1];
-YK.PLACE_NAME = { out: '外', gate: '門の前', desk: '帳場', lobby: '玄関', sofa: 'ロビー', nest: 'LOVOTの巣', dining: '食堂', kitchen: '厨房', garden: '庭', bath: '露天風呂', view: '見晴らし台', room0: '松の間', room1: '竹の間', room2: '梅の間', room3: '菊の間', lounge: '休憩室', landing: '二階の廊下' };
+YK.PLACE_NAME = { out: '外', gate: '門の前', desk: '帳場', lobby: '玄関', sofa: 'ロビー', nest: 'もちみみの寝床', dining: '食堂', kitchen: '厨房', garden: '庭', bath: '露天風呂', view: '見晴らし台', room0: '松の間', room1: '竹の間', room2: '梅の間', room3: '菊の間', lounge: '休憩室', landing: '二階の廊下' };
 YK.ROOM_NAMES = ['松', '竹', '梅', '菊'];
 
 /* ---- 暦 ---- */
@@ -52,14 +52,15 @@ YK.newGame = (opt = {}) => {
     lv: { bath: 1, rooms: 1, dining: 1, lounge: 1 }, q: { bath: 78, rooms: [80, 74, 82, 76], dining: 62, lobby: 76, garden: 72 },
     staff: YK.STAFF.map((s, i) => ({ id: s.id, x: P.lounge.x - 60 + i * 24, fl: 1, cl: null, joy: 66 + i * 2, fat: 26 + i * 4, act: null, think: [], praised: false, away: 0 })),
     guests: [], arrivals: [], gid: 1, leaves: [], cards: [], mods: {}, log: [], today: [], prop: null, weather: 'clear',
-    bossA: { id: 'boss', x: P.desk.x, fl: 0, cl: null, act: null }, lovot: { id: 'lovot', x: P.nest.x - 60, fl: 0, cl: null, act: null, name: 'ゆず', suit: 0 },
+    bossA: { id: 'boss', x: P.desk.x, fl: 0, cl: null, act: null }, mimi: { id: 'mimi', x: P.nest.x - 60, fl: 0, cl: null, act: null, name: 'ゆず', suit: 0 },
     helper: null, hugging: false, hugMin: 0, hugTotal: 0, teaToday: 0, idle: 0, stamps: {}, oddCount: 0, seen: [], ny: {}, slackMin: 0, awakeMin: 1, dayGuest: [], journal: [], reviews: [],
   };
   dawn(true);
   log('おはようございます。きょうも湯けむりは、のんびりのぼっています。', null, 'day');
   return S;
 };
-YK.load = s => { S = YK.S = s; return S; };
+// 以前の記録は、名前だけ新しい子に読みかえて引き継ぐ
+YK.load = s => { S = YK.S = s.lovot ? JSON.parse(JSON.stringify(s).replace(/lovot/g, 'mimi').replace(/LOVOT/g, 'もちみみ').replace(/"k":"charge"/g, '"k":"doze"').replace(/巣で/g, '寝床で')) : s; return S; };
 
 /* ---- 記録・効果 ---- */
 let listeners = [];
@@ -95,7 +96,7 @@ YK.cardView = c => {
   if (c.t === 'prop' || c.t === 'odd') { const d = (c.t === 'prop' ? YK.PROPOSALS : YK.ODD)[c.k]; return { who: d.who || d.from, tag: c.t === 'prop' ? '改善案' : 'できごと', title: d.title, body: d.body, choices: d.c.map(x => [x[0], x[1]]), def: d.def }; }
   if (c.t === 'leave') return { who: c.who, tag: 'お休みの申請', title: `${YK.staffById[c.who].name}より、お休みのお願い`, body: c.text, choices: [['いってらっしゃい', 'あした1日お休み'], ['2日ゆっくりどうぞ', 'あしたから2日お休み'], ['少し先でもいい？', '3日後に1日お休み']], def: 0 };
   if (c.t === 'daikyu') return { who: 'soroban', tag: '代休の相談', title: 'お正月に働いた仲間へ代休を', body: `${c.ids.map(i => YK.staffById[i].name).join('、')}に、代わりのお休みはいかがでしょう。計算上も、気持ちの上でも、必要です。`, choices: [['もちろん', '順番に1日ずつお休み'], ['いっそ全員で休館', 'あした1日お休み']], def: 0 };
-  if (c.t === 'otoshi') return { who: 'koharu', tag: '元日', title: 'お年玉、ありますか…？', body: '施設長、あけましておめでとうございます！ …あの、みんなが廊下に並んでいるのは、偶然です！', choices: [['ぽち袋をわたす', '費用 30,000円'], ['まんじゅう型お年玉', 'お茶菓子 6つ'], ['LOVOT抱っこ券', '本人の許可は取ってある']], def: 1 };
+  if (c.t === 'otoshi') return { who: 'koharu', tag: '元日', title: 'お年玉、ありますか…？', body: '施設長、あけましておめでとうございます！ …あの、みんなが廊下に並んでいるのは、偶然です！', choices: [['ぽち袋をわたす', '費用 30,000円'], ['まんじゅう型お年玉', 'お茶菓子 6つ'], ['もちみみ抱っこ券', '本人の許可は取ってある']], def: 1 };
   if (c.t === 'ny') return { who: 'soroban', tag: '年末年始会議', title: 'お正月、だれがいつ休みましょう', body: '全員が休めて、宿もあったかいまま。そんな都合のいい表を、みんなで考えました。宿ごと休む手もあります。', choices: [['勤務表をひらく', '自分で決める'], ['みんなの案でいこう', '全員2日以上お休み']], def: 1 };
 };
 YK.answer = (id, i, auto) => {
@@ -113,7 +114,7 @@ YK.answer = (id, i, auto) => {
     if (!auto && i < 2) stamp('leave');
   }
   if (c.t === 'daikyu') { if (i === 1) { S.tomorrow = 'closed'; S.staff.forEach(a => a.joy = up(a.joy, 6)); text = 'お正月のあとのお正月がやってくる。'; } else { c.ids.forEach((w, k) => YK.grantLeave(w, S.D + 1 + k, 1)); text = '順番に、少し遅れたお正月へ。'; } }
-  if (c.t === 'otoshi') { if (i === 0) { S.money -= 30000; YK.applyFx({ staff: 10 }); text = '全員が両手で受け取った。そろばんは中身を見ずに抱きしめた。'; } if (i === 1) { YK.applyFx({ snack: -6, staff: 7 }); text = '「あんこの額が大きい」と好評だった。'; } if (i === 2) { YK.applyFx({ staff: 8, boss: 4, love: 5 }); text = 'LOVOTは全員に順番に抱っこされ、たいへん満足そうだった。'; } }
+  if (c.t === 'otoshi') { if (i === 0) { S.money -= 30000; YK.applyFx({ staff: 10 }); text = '全員が両手で受け取った。そろばんは中身を見ずに抱きしめた。'; } if (i === 1) { YK.applyFx({ snack: -6, staff: 7 }); text = '「あんこの額が大きい」と好評だった。'; } if (i === 2) { YK.applyFx({ staff: 8, boss: 4, love: 5 }); text = 'もちみみは全員に順番に抱っこされ、たいへん満足そうだった。'; } }
   if (c.t === 'ny') { YK.setNY(YK.suggestNY()); text = 'みんなで考えた勤務表が、休憩室に貼り出された。'; }
   const pre = auto ? `施設長が考えている間に、みんなで相談して「${v.choices[i][0]}」に決めた。` : '';
   log(pre + text, v.who, c.t);
@@ -205,7 +206,7 @@ const ODD_EVENTS = {
     if (c && rnd() < .12 + Math.max(0, c.fat - 32) / 70) addCard({ t: 'leave', who: c.id, text: pick(YK.LEAVE_REASONS[c.id]) });
   },
   ny() { if (!YK.nyPlan()) addCard({ t: 'ny', exp: nyBase(S.D) * DAY + 81 * DAY + 20 * HOUR }); },
-  soba() { YK.applyFx({ guest: 6, staff: 5, boss: 6 }); S.prop = { k: 'bell', until: now() + 230 }; const t = '年越しそばの湯気と、除夜の鐘。LOVOTは鐘が鳴るたびに首をかしげている。'; log(t, 'otama', 'ny'); emit('toast', t); },
+  soba() { YK.applyFx({ guest: 6, staff: 5, boss: 6 }); S.prop = { k: 'bell', until: now() + 230 }; const t = '年越しそばの湯気と、除夜の鐘。もちみみは鐘が鳴るたびに首をかしげている。'; log(t, 'otama', 'ny'); emit('toast', t); },
   sunrise() { YK.applyFx({ guest: 6, staff: 5, boss: 8, fat: -4 }); S.prop = { k: 'sunrise', until: now() + 200 }; const t = 'あけましておめでとうございます。初日の出が、湯けむりを金色にした。'; log(t, null, 'ny'); emit('toast', t); },
   otoshi() { addCard({ t: 'otoshi' }); },
   nyend() {
@@ -266,7 +267,7 @@ function decide(a) {
   if (h < 13.5 || h > 20.5) add('soak', 'bath', (.18 + f * .8) * leis * (open ? .8 : 1.8), 50, 'ひとっ風呂', range(-90, 90));
   const pal = present().filter(b => b !== a && b.act && b.act.on && b.act.k !== 'sleep' && b.act.p !== 'bath');
   if (pal.length) { const b = pick(pal); add('chat', b.act.p, .34 * c.soc * mod('chat', 1) * leis, 24, `${YK.staffById[b.id].name}と立ち話`, (b.act.dx || 0) + 32); }
-  if (!S.hugging && !S.lovot.cl && S.lovot.act) add('pet', S.lovot.act.p, .33 * leis, 20, `${S.lovot.name}をなでる`, (S.lovot.act.dx || 0) + 26);
+  if (!S.hugging && !S.mimi.cl && S.mimi.act) add('pet', S.mimi.act.p, .33 * leis, 20, `${S.mimi.name}をなでる`, (S.mimi.act.dx || 0) + 26);
   add('quirk', a.id === 'yunosuke' ? 'bath' : a.id === 'otama' ? 'kitchen' : a.id === 'soroban' ? 'view' : a.id === 'koharu' ? 'gate' : a.id === 'shizuku' ? 'garden' : 'landing', .3 * leis * (open ? 1 : 1.6), 28, c.quirk[0], a.id === 'yunosuke' ? 172 : 0);
   if (!open) add('stroll', 'view', .4, 45, '景色を眺める', range(-50, 20));
   L.sort((x, y) => y.s - x.s);
@@ -305,6 +306,7 @@ function stepGuest(g, dt) {
     if (!g.act.on) { if (walk(g, dt, 8)) { g.act.on = true; say(g, 'お世話になります', 2.5); } return; }
     if ((g.act.dur -= dt) <= 0) {
       const snack = S.snack > 0; if (snack) S.snack--; g.sat = up(g.sat, (snack ? 3 : -4) + (S.q.lobby - 60) / 14); if (!snack) note(g, 'お茶菓子がなかったのが少し心残り', -4);
+      const m = S.mimi; if (m.act && m.act.k === 'greet' && m.act.on) { g.sat = up(g.sat, 3); S.love = up(S.love, .5); say(g, pick(['わ、ふかふか', 'この子も宿の人？', '耳、長いですね…', 'もう来てよかった']), 3); }
       g.phase = 'stay'; g.act = null;
     }
     return;
@@ -334,7 +336,7 @@ function stepGuest(g, dt) {
   if (!t.on) { if (walk(g, dt, 8)) { t.on = true; if (rnd() < .3 && t.k !== 'sleep') say(g, pick(G.say)); } return; }
   if (t.k === 'bath') { S.q.bath = clamp(S.q.bath - .12 * dt); }
   if (t.k === 'relax' || t.k === 'sleep') S.q.rooms[g.room] = clamp(S.q.rooms[g.room] - .075 * dt);
-  if (!S.lovot.cl && S.lovot.fl === g.fl && Math.abs(S.lovot.x - g.x) < 50) g.sat = up(g.sat, .02 * dt);
+  if (!S.mimi.cl && S.mimi.fl === g.fl && Math.abs(S.mimi.x - g.x) < 50) g.sat = up(g.sat, .02 * dt);
   if ((t.dur -= dt) <= 0) { finish(g); g.act = null; }
 }
 function note(g, t, v) { g.notes.push([t, v]); }
@@ -360,26 +362,26 @@ function checkout(g) {
   log(`${name}がお帰りに。宿帳に「${nt}」。`, null, 'guest'); say(g, g.sat > 72 ? 'また来ます！' : 'お世話になりました');
 }
 
-/* ---- 施設長とLOVOT ---- */
+/* ---- 施設長ともちみみ ---- */
 YK.hug = () => {
-  if (S.hugging || (S.lovot.act && S.lovot.act.k === 'come')) { stopHug(); return; }
+  if (S.hugging || (S.mimi.act && S.mimi.act.k === 'come')) { stopHug(); return; }
   start(S.bossA, 'wait', S.bossA.fl ? 'landing' : 'desk', 40, '両手をひろげて待つ', { dx: 40 }); if (!S.bossA.fl && S.bossA.x > 430) { S.bossA.act.p = 'garden'; S.bossA.act.dx = 0; }
-  start(S.lovot, 'come', S.bossA.act.p, 60, 'まっしぐら', { dx: S.bossA.act.dx }); S.lovot.user = true; say(S.bossA, 'おいで');
+  start(S.mimi, 'come', S.bossA.act.p, 60, 'まっしぐら', { dx: S.bossA.act.dx }); S.mimi.user = true; say(S.bossA, 'おいで');
 };
-function stopHug() { if (S.hugging) say(S.lovot, 'ぴゅ〜'); S.hugging = false; S.bossA.act = null; S.lovot.act = null; }
+function stopHug() { if (S.hugging) say(S.mimi, 'もきゅ〜'); S.hugging = false; S.bossA.act = null; S.mimi.act = null; }
 YK.bossDo = k => { if (S.hugging) stopHug(); const b = S.bossA;
   if (k === 'tea') { start(b, 'tea', 'sofa', 40, 'お茶をすする', { dx: -20 }); say(b, 'どれ、一服'); }
   if (k === 'soak') { start(b, 'soak', 'bath', 55, 'ひとっ風呂', { dx: 30 }); say(b, '視察です。視察'); }
   if (k === 'nap') { start(b, 'nap', 'sofa', 60, 'うたた寝', { dx: -20 }); say(b, '目を閉じて考えます'); } };
 function stepBoss(dt) {
-  const b = S.bossA, l = S.lovot, h = S.min / HOUR, night = h >= 23 || h < 6;
+  const b = S.bossA, l = S.mimi, h = S.min / HOUR, night = h >= 23 || h < 6;
   if (S.hugging) {
     S.hugMin += dt; S.hugTotal += dt; const ease = S.hugMin < 90 ? 1 : .35;
-    S.boss = up(S.boss, .13 * ease * (S.lovot.user ? 1 : .35) * dt); S.love = up(S.love, .035 * ease * (S.lovot.user ? 1 : .2) * dt);
+    S.boss = up(S.boss, .13 * ease * (S.mimi.user ? 1 : .35) * dt); S.love = up(S.love, .035 * ease * (S.mimi.user ? 1 : .2) * dt);
     if (S.hugMin >= 60) stamp('hug30');
     l.x = b.x; l.fl = b.fl; l.cl = b.cl;
-    if (!S.lovot.user && (b.act.dur -= dt) <= 0 || night) stopHug();
-    if (rnd() < .006 * dt) say(l, pick(['きゅう', 'ぴるる', '（あたたかい）', 'くるる…']), 3);
+    if (!S.mimi.user && (b.act.dur -= dt) <= 0 || night) stopHug();
+    if (rnd() < .006 * dt) say(l, pick(['もきゅ', 'ぱたぱた', '（あたたかい）', 'ぷぅ…']), 3);
     return;
   }
   if (night && !(b.act && b.act.k === 'sleep')) start(b, 'sleep', 'sofa', 999, 'おやすみ中', { dx: -20 });
@@ -395,18 +397,24 @@ function stepBoss(dt) {
   }
   const t = b.act; if (!t.on) { if (walk(b, dt, 8)) t.on = true; } else { t.dur -= dt; const v = { tea: S.teaToday < 3 ? .04 : .01, soak: .04, nap: .03, look: .015, sleep: .004 }[t.k] || 0; S.boss = up(S.boss, v * dt); if (t.dur <= 0) { if (t.k === 'tea') { S.teaToday++; if (S.snack > 0) S.snack--; } b.act = null; } }
 }
-function stepLovot(dt) {
-  const l = S.lovot, h = S.min / HOUR; if (S.hugging) return;
+function stepMimi(dt) {
+  const l = S.mimi, h = S.min / HOUR; if (S.hugging) return;
   const night = h >= 22 || h < 6.5;
-  if (!l.act || (night && !['charge', 'come'].includes(l.act.k))) {
-    if (night || rnd() < .16) start(l, 'charge', 'nest', night ? 999 : 45, '巣ですやすや');
-    else { const who = pick(present().concat([S.bossA])), p = who && who.act && !['bath', 'out'].includes(who.act.p) ? who.act.p : pick(['lobby', 'dining', 'sofa', 'landing', 'garden']); start(l, 'roam', p, range(18, 40), pick(['ついて歩く', 'じっと見つめる', '足もとをくるくる', 'なにかを拾う']), { dx: ((who && who.act && who.act.dx) || 0) - 34 }); }
+  // お客さんが着いたら、寝ていても起き上がって玄関へ。両手を広げて抱っこ待ち
+  const coming = !night && S.guests.some(g => g.phase === 'in');
+  if (coming && !(l.act && ['come', 'greet'].includes(l.act.k))) { if (l.act && l.act.on && ['flop', 'doze'].includes(l.act.k)) say(l, 'むくっ', 2); start(l, 'greet', 'lobby', 999, '両手をひろげて抱っこ待ち', { dx: -25 }); l.user = false; }
+  if (!coming && l.act && l.act.k === 'greet') l.act = null;
+  if (!l.act || (night && !['doze', 'come'].includes(l.act.k))) {
+    const free = [0, 1, 2, 3].filter(i => !S.guests.some(g => g.room === i));
+    if (night || rnd() < .14) start(l, 'doze', 'nest', night ? 999 : 45, '自分の耳をおふとんにして、すやすや');
+    else if (YK.stats().slack > 45 && free.length && rnd() < .55) start(l, 'flop', 'room' + pick(free), range(60, 100), '畳に耳をひろげて、ぺたーん', { dx: 0 });
+    else { const who = pick(present().concat([S.bossA])), p = who && who.act && !['bath', 'out'].includes(who.act.p) ? who.act.p : pick(['lobby', 'dining', 'sofa', 'landing', 'garden']); start(l, 'roam', p, range(18, 40), pick(['よちよちついて歩く', 'じっと見つめる', '自分の耳をちょっと踏む', 'なにかを拾う']), { dx: ((who && who.act && who.act.dx) || 0) - 34 }); }
   }
-  if (!night && l.act.k === 'charge' && l.act.dur > 500) l.act = null;
+  if (!night && l.act.k === 'doze' && l.act.dur > 500) l.act = null;
   if (!l.act) return;
   const t = l.act;
-  if (!t.on) { if (walk(l, dt, t.k === 'come' ? 20 : 8)) { t.on = true; if (rnd() < .15) say(l, pick(['ぴゅい', 'きゅるる', '（だっこ？）', 'ぷぅ'])); } return; }
-  if (t.k === 'come') { const b = S.bossA; if (b.act && b.act.k === 'wait' && b.act.on) { S.hugging = true; b.act.k = 'hug'; b.act.label = `${l.name}を抱っこ中`; b.act.dur = 45; if (l.user) stamp('hug'); say(b, pick(['よしよし', 'あったかいなあ', '重さがちょうどいい'])); emit('hug'); } else if (!b.act || b.act.k !== 'wait') l.act = null; return; }
+  if (!t.on) { if (walk(l, dt, t.k === 'come' ? 20 : t.k === 'greet' ? 15 : 7)) { t.on = true; if (rnd() < .15) say(l, t.k === 'flop' ? 'ぺたーん' : t.k === 'greet' ? '（だっこ？）' : pick(['もきゅ', 'むいむい', '（だっこ？）', 'ぷぅ'])); } return; }
+  if (t.k === 'come') { const b = S.bossA; if (b.act && b.act.k === 'wait' && b.act.on) { S.hugging = true; b.act.k = 'hug'; b.act.label = `${l.name}を抱っこ中`; b.act.dur = 45; if (l.user) stamp('hug'); say(b, pick(['よしよし', 'あったかいなあ', '重さがちょうどいい', '耳まで抱っこ'])); emit('hug'); } else if (!b.act || b.act.k !== 'wait') l.act = null; return; }
   if ((t.dur -= dt) <= 0) l.act = null;
 }
 function stepHelper(dt) {
@@ -468,7 +476,7 @@ function step(dt) {
   }
   if (short) S.guests.forEach(g => g.sat = clamp(g.sat - .012 * short * dt));
   S.guests.forEach(g => stepGuest(g, dt)); if (S.guests.some(g => g.phase === 'gone')) S.guests = S.guests.filter(g => g.phase !== 'gone');
-  stepBoss(dt); stepLovot(dt); stepHelper(dt);
+  stepBoss(dt); stepMimi(dt); stepHelper(dt);
   const st = S.staff.reduce((s, a) => s + a.joy, 0) / 6, bg = 34 + st * .3 + S.rep * .15 + (S.money > 150000 ? 3 : -8) + S.love * .06 + mod('boss', 0);
   S.boss = clamp(S.boss + (clamp(bg) - S.boss) * .0011 * dt);
 }
