@@ -294,15 +294,17 @@ function mimiBody(x, y, t, o = {}) {
   }
   // ふだん・ぽてぽて・抱っこ待ち・抱っこ。耳は体より少し遅れて、ふよふよ動く
   const hug = pose === 'hug', p = pose === 'walk' ? t * (o.cad || 1.2) : 0, hop = hopAt(p), late = hopAt(p - .2), side = Math.floor(p) % 2 ? 1 : -1, tilt = Math.max(0, hop) * side * .09, lag = Math.max(0, late) * side * .16, idle = Math.sin(t * 2.2);
-  const lift = o.want ? 1.5 + Math.sin(t * 5) * .16 : o.happy ? .5 + Math.sin(t * 13) * .32 : .02 + idle * .025 + (pose === 'walk' ? Math.max(0, late) * .42 : 0);
+  const lift = hug ? -.02 + idle * .03 + (o.happy ? Math.abs(Math.sin(t * 6)) * .16 : 0) : o.want ? 1.5 + Math.sin(t * 5) * .16 : o.happy ? .5 + Math.sin(t * 13) * .32 : .02 + idle * .025 + (pose === 'walk' ? Math.max(0, late) * .42 : 0);
   if (!hug) el(x, y + 1, 17 - Math.max(0, hop) * 3, 3, '#00000022');
   c.save(); c.translate(x, y - Math.max(0, hop) * 4.5); c.rotate(tilt); c.scale(1 - hop * .07 - idle * .008, 1 + hop * .09 + idle * .012);
+  const ears = () => [-1, 1].forEach(d => { if (!hug) return mimiEar(d * 12.4, -30.5, d, lift + d * lag, (lift - .15) * 2.2); c.save(); c.translate(d * 12.4, -26); c.scale(.76, .8); mimiEar(0, 0, d, lift, .55); c.restore(); });
+  if (o.earsOnly) { ears(); c.restore(); return; }                                  // 抱っこ中の耳は、腕の手前にあとから描く
   [-1, 1].forEach(d => el(d * 6.5, hug ? .6 : -.6, 4, 2.4, MILK2));                 // 足は小さな突起
   mochi(18, 36); c.fillStyle = MILK; c.fill(); c.save(); c.clip(); el(0, 1, 10.5, 8, CREAM);
   c.beginPath(); c.moveTo(-20, -11.5); c.quadraticCurveTo(0, -4.5, 20, -11.5); c.strokeStyle = scarf; c.lineWidth = 3.8; c.stroke(); c.restore();
   poly([[3, -8], [9.5, -2.2], [3, -3.2]], scarf);
   if (!hug) [-1, 1].forEach(d => el(d * (o.want ? 15.5 : 13.5), o.want ? -14 - Math.sin(t * 5) : -6.5, 2.6, 3.2, o.want ? CREAM : MILK2, d * (o.want ? .7 : -.4)));   // 手も小さな突起
-  mimiFace(0, -17.5, shut); [-1, 1].forEach(d => mimiEar(d * 12.4, -30.5, d, lift + d * lag, (lift - .15) * 2.2)); hat(-35); c.restore();
+  mimiFace(0, -17.5, shut); if (!hug) ears(); hat(-35); c.restore();
 }
 function person(e, o) {   // o: {animal|human, coat, pose, name}
   const d = disp[e.id] || (disp[e.id] = { x: e.x, y: G0 }), act = e.act || {}, on = act.on, k = act.k, bath = on && act.p === 'bath' && ['bath', 'soak'].includes(k);
@@ -329,8 +331,9 @@ function person(e, o) {   // o: {animal|human, coat, pose, name}
   if (on && YK.isWork(k)) { a1 = 1.3 + Math.sin(T * 7) * .5; a2 = -1.3 - Math.sin(T * 7 + 1) * .5; } if (on && (k === 'quirk' && e.id === 'koharu')) a2 = -2.6 + Math.sin(T * 9) * .4; if (k === 'wait' || k === 'hug') { a1 = 1.5; a2 = -1.5; } if (walking) { a1 = .5 + Math.sin(ph) * .5; a2 = -.5 + Math.sin(ph) * .5; }
   const arm = (d, a) => { c.save(); c.translate(x + d * 11, by - 24); c.rotate(a); rr(-4.5, 0, 9, 15, 4.5, ac); el(0, 16, 4, 4, hand); c.restore(); };
   if (k === 'hug') {                     // 胸もとに、すっぽり
-    c.save(); c.translate(x, by - 3); c.rotate(Math.sin(T * 1.3) * .035); c.scale(.86, .86); mimiBody(0, 0, T, { pose: 'hug', happy: (T % 5) < 2.4, shut: (T % 7) > 4 }); c.restore(); head(x, by - 44);
-    [-1, 1].forEach(d => { c.beginPath(); c.moveTo(x + d * 13, by - 21); c.quadraticCurveTo(x + d * 22, by - 9, x + d * 9, by - 4.5); c.strokeStyle = ac; c.lineWidth = 7.5; c.lineCap = 'round'; c.stroke(); el(x + d * 6, by - 4, 3.6, 3.4, hand); }); if (Math.random() < .04) hearts.push({ x: x + (Math.random() - .5) * 40, y: by - 60, l: 1 }); }
+    const held = earsOnly => { c.save(); c.translate(x, by - 3); c.rotate(Math.sin(T * 1.3) * .035); c.scale(.86, .86); mimiBody(0, 0, T, { pose: 'hug', happy: (T % 5) < 2.4, shut: (T % 7) > 4, earsOnly }); c.restore(); };
+    held(false); head(x, by - 44);
+    [-1, 1].forEach(d => { c.beginPath(); c.moveTo(x + d * 14, by - 22); c.quadraticCurveTo(x + d * 29, by - 9, x + d * 9, by - 4.5); c.strokeStyle = ac; c.lineWidth = 8; c.lineCap = 'round'; c.stroke(); el(x + d * 6, by - 4, 3.6, 3.4, hand); }); held(true); if (Math.random() < .04) hearts.push({ x: x + (Math.random() - .5) * 40, y: by - 60, l: 1 }); }
   else { arm(-1, a1); arm(1, a2); head(x, by - 42); }
   if (on) tool(k, x, by, e);
   if (o.look === 'boss' && k !== 'hug') { rr(x - 9, by - 27, 0, 0, 0); }
