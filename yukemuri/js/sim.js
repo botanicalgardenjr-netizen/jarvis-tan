@@ -84,16 +84,19 @@ YK.applyFx = (fx, who) => {
   if (fx.staff) S.staff.forEach(a => a.joy = up(a.joy, fx.staff));
   if (fx.fat) S.staff.forEach(a => a.fat = clamp(a.fat + fx.fat));
   if (fx.q) for (const k in fx.q) k === 'rooms' ? S.q.rooms = S.q.rooms.map(v => clamp(v + fx.q[k])) : S.q[k] = clamp(S.q[k] + fx.q[k]);
+  if (fx.play) S.snowPlay = true;
+  if (fx.close) { S.mode = 'closed'; S.arrivals = []; stamp('close'); }
   if (fx.mod) S.mods[fx.mod[0]] = fx.mod[1];
   const a = S.staff.find(s => s.id === who);
   if (fx.who && a) { a.joy = up(a.joy, (fx.who.joy || 0)); a.fat = clamp(a.fat + (fx.who.fat || 0)); }
 };
 
 /* ---- お手紙(提案・休暇・できごと) ---- */
+const cardDef = c => c.t === 'prop' ? YK.PROPOSALS[c.k] : c.t === 'snow' ? YK.SNOW_CARD : YK.ODD[c.k];
 const now = () => S.D * DAY + S.min;
 function addCard(c) { if (S.cards.length >= 4 && c.t !== 'ny') return; c.id = S.gid++; c.exp = c.exp ?? now() + 9 * HOUR; S.cards.push(c); emit('card', c); }
 YK.cardView = c => {
-  if (c.t === 'prop' || c.t === 'odd') { const d = (c.t === 'prop' ? YK.PROPOSALS : YK.ODD)[c.k]; return { who: d.who || d.from, tag: c.t === 'prop' ? '改善案' : 'できごと', title: d.title, body: d.body, choices: d.c.map(x => [x[0], x[1]]), def: d.def }; }
+  if (['prop', 'odd', 'snow'].includes(c.t)) { const d = cardDef(c); return { who: d.who || d.from, tag: c.t === 'prop' ? '改善案' : c.t === 'snow' ? '大雪の日' : 'できごと', title: d.title, body: d.body, choices: d.c.map(x => [x[0], x[1]]), def: d.def }; }
   if (c.t === 'leave') return { who: c.who, tag: 'お休みの申請', title: `${YK.staffById[c.who].name}より、お休みのお願い`, body: c.text, choices: [['いってらっしゃい', 'あした1日お休み'], ['2日ゆっくりどうぞ', 'あしたから2日お休み'], ['少し先でもいい？', '3日後に1日お休み']], def: 0 };
   if (c.t === 'daikyu') return { who: 'soroban', tag: '代休の相談', title: 'お正月に働いた仲間へ代休を', body: `${c.ids.map(i => YK.staffById[i].name).join('、')}に、代わりのお休みはいかがでしょう。計算上も、気持ちの上でも、必要です。`, choices: [['もちろん', '順番に1日ずつお休み'], ['いっそ全員で休館', 'あした1日お休み']], def: 0 };
   if (c.t === 'otoshi') return { who: 'koharu', tag: '元日', title: 'お年玉、ありますか…？', body: '施設長、あけましておめでとうございます！ …あの、みんなが廊下に並んでいるのは、偶然です！', choices: [['ぽち袋をわたす', '費用 30,000円'], ['まんじゅう型お年玉', 'お茶菓子 6つ'], ['もちみみ抱っこ券', '本人の許可は取ってある']], def: 1 };
@@ -105,7 +108,7 @@ YK.answer = (id, i, auto) => {
   let text = '';
   if (c.t === 'ny' && i === 0 && !auto) return { open: 'ny' };
   S.cards.splice(ix, 1);
-  if (c.t === 'prop' || c.t === 'odd') { const ch = (c.t === 'prop' ? YK.PROPOSALS : YK.ODD)[c.k].c[i]; YK.applyFx(ch[2], v.who); text = ch[3]; }
+  if (['prop', 'odd', 'snow'].includes(c.t)) { const ch = cardDef(c).c[i]; YK.applyFx(ch[2], v.who); text = ch[3]; }
   if (c.t === 'leave') {
     const a = S.staff.find(s => s.id === c.who), n = YK.staffById[c.who].name, from = i === 2 ? S.D + 3 : S.D + 1;
     YK.grantLeave(c.who, from, i === 1 ? 2 : 1);
@@ -162,6 +165,9 @@ function dawn(first) {
   S.hugMin = 0; S.teaToday = 0; S.slackMin = 0; S.awakeMin = 1; S.dayGuest = [];
   S.weather = d.season === 'winter' ? pick(['snow', 'snow', 'clear', 'cloud']) : d.season === 'spring' ? pick(['petal', 'petal', 'clear', 'rain']) : d.season === 'summer' ? pick(['clear', 'clear', 'rain', 'cloud']) : pick(['leaf', 'leaf', 'clear', 'rain']);
   if (i === 2) S.weather = 'clear';
+  // 冬は大雪の日がある(12/5はかならず)
+  S.snowDay = d.season === 'winter' && i !== 2 && !first && (d.d === 81 || rnd() < .2); S.snowPlay = false;
+  if (S.snowDay) { S.weather = 'snow'; stamp('snow'); const t = '大雪の日。山も屋根も橋も、ぜんぶ同じ白になった。'; log(t, 'shizuku', 'odd'); emit('toast', t); }
   // ご予約
   S.arrivals = [];
   if (S.mode !== 'closed') {
@@ -181,7 +187,9 @@ function dawn(first) {
   const quiet = i >= 0;
   if (!quiet && !first && rnd() < .5) plan(range(9, 12), 'prop');
   if (first) plan(9.6, 'prop');
-  if (rnd() < (quiet ? .2 : .42)) plan(range(12, 17), 'odd');
+  if (S.snowDay) plan(7.5, 'snow');
+  if (d.d === 80 || d.d === 8) plan(13.5, 'capy');
+  else if (rnd() < (quiet ? .2 : .42)) plan(range(12, 17), 'odd');
   if (rnd() < .8) plan(range(10, 20), 'ambient');
   if (!quiet && d.d < 80) plan(range(10, 13), 'leave');
   if (d.d >= 77 && d.d < 82 && S.ny.base !== nyBase(S.D) && !S.cards.some(c => c.t === 'ny')) S.today.push({ t: Math.max(S.min + 25, 8.5 * HOUR), k: 'ny' });
@@ -197,10 +205,22 @@ function autoOrder() {
   if (S.sup < 14) { S.sup += 20; S.money -= 11000; o.push('備品'); }
   if (o.length) log(`しずくが${o.join('と')}を注文した。発注書は五・七・五だった。`, 'shizuku');
 }
+function showOdd(k) {
+  const e = YK.ODD[k]; if (!S.seen.includes(k)) S.seen.push(k);
+  addCard({ t: 'odd', k }); if (e.prop) S.prop = { k: e.prop[0], from: now(), until: now() + e.prop[1] };
+  log(`できごと：${e.title}`, e.from, 'odd'); if (k === 'capy') stamp('capy'); if (++S.oddCount >= 5) stamp('odd');
+}
 const ODD_EVENTS = {
   prop() { const ks = Object.keys(YK.PROPOSALS).filter(k => !S.seen.includes(k) && !S.staff.find(a => a.id === YK.PROPOSALS[k].who).away); if (!ks.length) { S.seen = S.seen.filter(k => YK.ODD[k]).slice(-3); return; } const k = pick(ks); S.seen.push(k); addCard({ t: 'prop', k }); },
-  odd() { const w = YK.date().season === 'winter'; let ks = Object.keys(YK.ODD).filter(k => !S.seen.includes(k) && (!YK.ODD[k].winter || w)); if (!ks.length) { S.seen = S.seen.filter(k => YK.PROPOSALS[k]); ks = Object.keys(YK.ODD).filter(k => !YK.ODD[k].winter || w); } const k = pick(ks), e = YK.ODD[k]; S.seen.push(k); addCard({ t: 'odd', k }); if (e.prop) S.prop = { k: e.prop[0], until: now() + e.prop[1] }; log(`できごと：${e.title}`, e.from, 'odd'); if (++S.oddCount >= 5) stamp('odd'); },
-  ambient() { const e = pick(YK.AMBIENT.filter(e => e[1] !== 'moon' || S.min > 17 * HOUR)); YK.applyFx(e[2]); log(e[0], null, 'odd'); if (e[1]) S.prop = { k: e[1], until: now() + 200 }; emit('toast', e[0]); },
+  odd() {
+    const w = YK.date().season === 'winter', can = k => !YK.ODD[k].winter || w;
+    let ks = Object.keys(YK.ODD).filter(k => !S.seen.includes(k) && can(k));
+    if (!ks.length) { S.seen = S.seen.filter(k => YK.PROPOSALS[k]); ks = Object.keys(YK.ODD).filter(can); }
+    showOdd(S.stamps.capy == null ? 'capy' : pick(ks));
+  },
+  capy() { showOdd('capy'); },
+  snow() { addCard({ t: 'snow', k: 'snow', exp: now() + 5 * HOUR }); },
+  ambient() { const e = pick(YK.AMBIENT.filter(e => e[1] !== 'moon' || S.min > 17 * HOUR)); YK.applyFx(e[2]); log(e[0], null, 'odd'); if (e[1]) S.prop = { k: e[1], from: now(), until: now() + 200 }; emit('toast', e[0]); },
   leave() {
     const c = present().filter(a => !S.leaves.some(l => l.id === a.id) && !S.cards.some(k => k.t === 'leave')).sort((a, b) => b.fat - a.fat)[0];
     if (c && rnd() < .12 + Math.max(0, c.fat - 32) / 70) addCard({ t: 'leave', who: c.id, text: pick(YK.LEAVE_REASONS[c.id]) });
@@ -328,7 +348,7 @@ function stepGuest(g, dt) {
       else {
         add('bath', 'bath', G.want === 'bath' ? 1.5 : 1, 55, '温泉にとっぷり', -90 + g.room * 58); add('relax', room, G.want === 'quiet' ? 1.1 : .6, 50, 'お部屋でごろごろ', 10);
         add('sofa', 'sofa', G.want === 'talk' ? 1.1 : .5, 35, 'ロビーでくつろぐ', -20 + g.room * 16); add('stroll', 'view', G.want === 'quiet' ? .9 : .5, 40, '景色を眺める', -40 + g.room * 24);
-        L.sort((a, b) => b[0] - a[0]); const b = L[0]; start(g, b[1], b[2], b[3], b[4], { dx: b[5] });
+        L.sort((a, b) => b[0] - a[0]); const b = L[0]; start(g, b[1], b[2], b[3], b[1] === 'relax' && rnd() < .6 ? `窓から${YK.VIEW[g.room]}を眺める` : b[4], { dx: b[5] });
       }
     }
   }
@@ -408,6 +428,7 @@ function stepMimi(dt) {
     const free = [0, 1, 2, 3].filter(i => !S.guests.some(g => g.room === i));
     if (night || rnd() < .14) start(l, 'doze', 'nest', night ? 999 : 45, '自分の耳をおふとんにして、すやすや');
     else if (YK.stats().slack > 45 && free.length && rnd() < .55) start(l, 'flop', 'room' + pick(free), range(60, 100), '畳に耳をひろげて、ぺたーん', { dx: 0 });
+    else if (S.snowDay && rnd() < .5) start(l, 'roam', 'garden', range(30, 60), '雪に耳のあとをつける', { dx: range(-20, 40) });
     else { const who = pick(present().concat([S.bossA])), p = who && who.act && !['bath', 'out'].includes(who.act.p) ? who.act.p : pick(['lobby', 'dining', 'sofa', 'landing', 'garden']); start(l, 'roam', p, range(18, 40), pick(['よちよちついて歩く', 'じっと見つめる', '自分の耳をちょっと踏む', 'なにかを拾う']), { dx: ((who && who.act && who.act.dx) || 0) - 34 }); }
   }
   if (!night && l.act.k === 'doze' && l.act.dur > 500) l.act = null;

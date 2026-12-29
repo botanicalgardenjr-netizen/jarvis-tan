@@ -38,6 +38,10 @@ for (const [t, set] of [['prop', YK.PROPOSALS], ['odd', YK.ODD]]) for (const k i
 
 // 途中の記録から、同じ続きが遊べる
 { YK.newGame({ seed: 8 }); YK.tick(5000); const s = JSON.stringify(YK.S); YK.tick(3000); const a = JSON.stringify(YK.S); YK.load(JSON.parse(s)); YK.tick(3000); assert.equal(JSON.stringify(YK.S), a); }
+// 12/4にカピバラ、12/5は大雪。大雪の日の3つの選択肢と、臨時休館
+for (let i = 0; i < 3; i++) { const S = YK.newGame({ seed: 11 + i, yearEnd: true }); let capy = false; while (S.D < 81 || S.min < 8 * 60) { YK.tick(5); capy ||= !!S.prop && S.prop.k === 'capy'; } assert.ok(capy && S.stamps.capy != null && S.snowDay && S.weather === 'snow');
+  const card = S.cards.find(x => x.t === 'snow'); assert.ok(card); YK.answer(card.id, i); if (i === 0) assert.ok(S.snowPlay); if (i === 1) assert.ok(S.mods.yukimi); if (i === 2) { assert.equal(S.mode, 'closed'); YK.tick(600); assert.ok(!S.guests.some(g => g.D === S.D)); } YK.tick(3000); }
+
 // もちみみ: お客さんが着く間は玄関で抱っこ待ち。余白のある日は畳でぺたーん。夜は耳のおふとん
 { const S = YK.newGame({ seed: 9 }), seen = {}; for (let i = 0; i < 6000; i++) { YK.tick(4); const m = S.mimi.act; if (m && m.on) { seen[m.k] = 1; if (m.k === 'greet') assert.ok(S.guests.some(g => g.phase === 'in')); if (m.k === 'flop') assert.ok(m.p.startsWith('room')); } } assert.ok(seen.greet && seen.flop && seen.doze && seen.roam); }
 
