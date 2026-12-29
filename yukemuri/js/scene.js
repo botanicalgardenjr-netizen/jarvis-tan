@@ -59,7 +59,7 @@ const lantern = (x, y, on, k = 1) => { rr(x - 5 * k, y - 34 * k, 10 * k, 34 * k,
 function outside(se) {
   pine(-150, 610, 1.3, se); pine(-330, 618, 1.1, se); pine(1700, 612, 1.5, se); pine(1840, 620, 1.2, se); pine(1960, 615, 1.5, se); pine(-480, 610, 1.5, se);
   c.fillStyle = se.ground; c.beginPath(); c.moveTo(-1400, 622); c.quadraticCurveTo(-200, 596, 100, 628); c.lineTo(1100, 628); c.quadraticCurveTo(1500, 600, 3000, 625); c.lineTo(3000, 2200); c.lineTo(-1400, 2200); c.fill();
-  tree(-30, 632, 1.15, se, 1); tree(1520, 625, 1.35, se, 2);
+  tree(-215, 632, 1.15, se, 1); tree(1520, 625, 1.35, se, 2);
   c.fillStyle = se.path; c.beginPath(); c.moveTo(-1400, 634); c.lineTo(3000, 634); c.lineTo(3000, 672); c.quadraticCurveTo(800, 690, -1400, 672); c.fill();
   for (let i = -20; i < 48; i++) el(i * 62 + (i % 3) * 9, 660 + (i % 2) * 5, 17, 5, mix(se.path, '#8a8578', .22));
   // 前庭: 小川と植え込み
@@ -67,10 +67,10 @@ function outside(se) {
   for (let i = 0; i < 9; i++) { const x = ((i * 260 + T * 14) % 2300) - 350; line(x, 770 + Math.sin(x / 180) * 16, x + 34, 770 + Math.sin((x + 34) / 180) * 16, '#ffffff99', 3); }
   [[60, 720, 1], [430, 724, 1.2], [1010, 718, 1.05], [1420, 722, 1.15], [-160, 726, 1.1], [1700, 730, 1.3]].forEach(([x, y, k]) => { el(x, y + 6, 46 * k, 13, '#00000018'); el(x - 18 * k, y - 8, 28 * k, 21 * k, se.bush); el(x + 16 * k, y - 6, 30 * k, 19 * k, mix(se.bush, '#ffffff', .15)); if (se !== SEASON.winter) [[-20, -18], [8, -14], [26, -4]].forEach(p => el(x + p[0], y + p[1], 4, 4, se.leaf)); });
   // 門
-  const on = night > .25; rr(20, 505, 12, 136, 3, '#8f5a42'); rr(86, 505, 12, 136, 3, '#8f5a42'); rr(4, 496, 110, 13, 5, '#5d4a4c'); rr(14, 516, 90, 8, 3, '#a56a4b'); if (se === SEASON.winter) rr(4, 490, 110, 9, 5, '#fff');
+  const on = night > .25; c.save(); c.translate(-92, 0); rr(20, 505, 12, 136, 3, '#8f5a42'); rr(86, 505, 12, 136, 3, '#8f5a42'); rr(4, 496, 110, 13, 5, '#5d4a4c'); rr(14, 516, 90, 8, 3, '#a56a4b'); if (se === SEASON.winter) rr(4, 490, 110, 9, 5, '#fff');
   rr(33, 526, 52, 26, 4, '#fff3d6'); text('湯', 59, 547, 20, '#c8442f');
-  lantern(1122, 640, on, .9); if (S.lv.bath >= 2) { lantern(1196, 634, on, .8); lantern(1486, 634, on, .8); }
-  if (YK.nyIndex() >= 0 || (YK.date().m === 12 && YK.date().dom > 4)) [8, 110].forEach(x => { rr(x - 11, 616, 22, 25, 4, '#c79a5b'); [-7, 0, 7].forEach((d, i) => { rr(x + d - 4, 580 - (i === 1 ? 14 : 0), 8, 40 + (i === 1 ? 14 : 0), 2, '#79b36b'); el(x + d, 580 - (i === 1 ? 14 : 0), 4, 2.4, '#e9f3cf'); }); el(x, 612, 6, 6, '#d8463b'); });
+  c.restore(); lantern(1172, 634, on, .9); if (S.lv.bath >= 2) { lantern(1486, 634, on, .8); }
+  if (YK.nyIndex() >= 0 || (YK.date().m === 12 && YK.date().dom > 4)) [-84, 18].forEach(x => { rr(x - 11, 616, 22, 25, 4, '#c79a5b'); [-7, 0, 7].forEach((d, i) => { rr(x + d - 4, 580 - (i === 1 ? 14 : 0), 8, 40 + (i === 1 ? 14 : 0), 2, '#79b36b'); el(x + d, 580 - (i === 1 ? 14 : 0), 4, 2.4, '#e9f3cf'); }); el(x, 612, 6, 6, '#d8463b'); });
 }
 function bathBack(se) {
   for (let i = 0; i < 24; i++) { const x = 1170 + i * 14.4; rr(x, 520 + (i % 3) * 3, 12, 118, 4, i % 2 ? '#b99e62' : '#c9b073'); line(x + 1, 556 + i % 4 * 11, x + 11, 556 + i % 4 * 11, '#9a8049', 1.5); } rr(1166, 545, 352, 6, 3, '#8d6d45'); rr(1166, 600, 352, 6, 3, '#8d6d45');
@@ -79,7 +79,6 @@ function bathBack(se) {
   if (S.lv.bath >= 3) { rr(1500, 588, 84, 9, 3, '#b98a5c'); rr(1510, 597, 8, 42, 2, '#94694a'); rr(1566, 597, 8, 42, 2, '#94694a'); line(1500, 560, 1584, 560, '#94694a', 5); [1502, 1542, 1582].forEach(x => line(x, 560, x, 588, '#94694a', 4)); }
   [[1176, 648, 30], [1208, 630, 24], [1252, 620, 26], [1300, 616, 24], [1350, 616, 27], [1400, 619, 24], [1446, 628, 26], [1484, 646, 31]].forEach(([x, y, r], i) => { el(x, y, r, r * .7, i % 2 ? '#8f979c' : '#a2a9ab'); el(x - 5, y - r * .3, r * .55, r * .24, se === SEASON.winter ? '#fff' : '#c3c9c8'); });
   el(1330, 652, 156, 33, '#5fb6bc'); el(1330, 650, 150, 29, '#a5e3dc'); el(1296, 643, 80, 9, '#d2f5ec');
-  rr(1150, 552, 34, 9, 3, '#8a5b45'); poly([[1146, 552], [1167, 538], [1188, 552]], '#69727f');
 }
 function bathFront(se) {
   c.globalAlpha = .82; c.beginPath(); c.ellipse(1330, 652, 150, 30, 0, 0, Math.PI); c.closePath(); c.fillStyle = grad(650, 684, '#9adfd9', '#58b3ba'); c.fill(); c.globalAlpha = 1;
@@ -113,7 +112,7 @@ function building(se) {
     c.fillStyle = '#c4cf90'; c.fillRect(x, 412, 150, 18); line(x + 75, 412, x + 75, 430, '#6d7b48', 3);
     if (S.lv.rooms >= 2) { rr(x + 68, 288, 11, 50, 2, '#fff'); vtext(YK.ROOM_NAMES[i], x + 73.5, 316, 10, '#444'); el(x + 142, 398, 7, 9, '#ffe49a'); if (on) glow(x + 142, 398, 60, '#ffdf86', .7); }
     if (S.lv.rooms >= 3) { rr(x + 84, 392, 12, 20, 4, '#7598bd'); el(x + 86, 386, 6, 6, '#f4889f'); el(x + 95, 383, 6, 6, '#ffcf5a'); line(x + 90, 392, x + 91, 380, '#5b9a5f', 2); }
-    rr(x + 4, 276, 26, 17, 4, '#7c5140'); text(YK.ROOM_NAMES[i], x + 17, 290, 13, '#fbe6bd');
+    rr(x + 9, 276, 26, 17, 4, '#7c5140'); text(YK.ROOM_NAMES[i], x + 22, 290, 13, '#fbe6bd');
     dust(x + 14, 428, 100, S.q.rooms[i]);
   });
   // 廊下
@@ -126,13 +125,13 @@ function building(se) {
   rr(L - 12, 430, R - L + 24, 26, 2, '#8f5f49'); c.fillStyle = '#a97860'; c.fillRect(L - 12, 430, R - L + 24, 6);
   // 一階: 玄関とロビー
   wall(110, 456, 450, 184, '#fdeed2', '#f7d9a9'); c.fillStyle = '#c18e62'; c.fillRect(110, 628, 450, 12);
-  rr(118, 470, 66, 34, 4, '#fff7e6'); text('いらっしゃい', 151, 491, 10.5, '#8a4a38');
+  rr(125, 470, 66, 30, 4, '#fff7e6'); text('いらっしゃい', 158, 489, 10, '#8a4a38');
   // 時計
   el(214, 496, 19, 19, '#8f5f49'); el(214, 496, 15, 15, '#fffdf4'); const m = S.min; line(214, 496, 214 + Math.sin(m / 720 * TAU) * 8, 496 - Math.cos(m / 720 * TAU) * 8, '#444', 3); line(214, 496, 214 + Math.sin(m / 60 * TAU) * 12, 496 - Math.cos(m / 60 * TAU) * 12, '#c8442f', 1.6);
   // 帳場の棚・ソファ
   rr(238, 480, 74, 60, 4, '#a9765a'); for (let i = 0; i < 12; i++) { rr(243 + (i % 4) * 17, 485 + (i / 4 | 0) * 18, 14, 14, 2, '#7c5140'); if (i % 3) el(250 + (i % 4) * 17, 493 + (i / 4 | 0) * 18, 3, 3, '#ffcf5a'); }
   rr(334, 592, 66, 20, 8, '#6f8fc4'); rr(330, 604, 74, 24, 8, '#86a5d6'); rr(338, 626, 6, 8, 1, '#7c5140'); rr(390, 626, 6, 8, 1, '#7c5140');
-  rr(338, 478, 78, 52, 4, '#8c624c'); c.fillStyle = '#ffd9b5'; c.fillRect(343, 483, 68, 42); el(377, 526, 30, 20, '#7da6bd'); el(390, 497, 7, 7, '#e8604c'); el(356, 520, 22, 9, '#fff');
+  rr(338, 478, 78, 52, 4, '#8c624c'); c.save(); rr(343, 483, 68, 42, 2, '#ffd9b5'); c.clip(); el(393, 495, 6, 6, '#e8604c'); poly([[340, 527], [364, 502], [371, 497], [378, 502], [404, 527]], '#7da6bd'); poly([[362, 504], [371, 497], [380, 504], [375, 507], [371, 504], [367, 507]], '#fff'); el(352, 519, 12, 3.5, '#ffffffdd'); el(400, 514, 10, 3, '#ffffffdd'); c.restore();
   // LOVOTの巣
   rr(410, 616, 38, 20, 8, '#fff'); rr(414, 612, 6, 22, 3, '#e9e4dc'); el(429, 618, 3, 3, S.lovot.act && S.lovot.act.k === 'charge' ? '#5fd08a' : '#ffb34a');
   // 階段
@@ -148,9 +147,9 @@ function building(se) {
   // 柱
   [115, 260, 410, 560, 710, 860, 1075].forEach(x => post(x, 266, 164)); [115, 560, 860, 1075].forEach(x => post(x, 456, 184));
   // 出入口ののれん
-  const noren = (x, col, t) => { const sw = Math.sin(T * 1.6 + x) * 3; rr(x - 28, 504, 60, 6, 3, '#6a4636'); ['', '', ''].forEach((_, i) => { c.beginPath(); c.moveTo(x - 25 + i * 18, 509); c.lineTo(x - 8 + i * 18, 509); c.lineTo(x - 8 + i * 18 + sw, 553 + (i % 2) * 2); c.lineTo(x - 25 + i * 18 + sw, 553); c.closePath(); c.fillStyle = col; c.fill(); }); text(t, x + 1 + sw * .5, 541, 21, '#fff'); };
-  c.fillStyle = '#5a3b32'; c.fillRect(98, 508, 14, 132); c.fillRect(1078, 508, 14, 132); noren(112, '#2f5aa0', '宿'); noren(1086, '#d9483b', 'ゆ');
-  if (S.mode === 'closed') { line(150, 512, 176, 530, '#6a4636', 2); line(202, 512, 176, 530, '#6a4636', 2); rr(136, 530, 80, 30, 5, '#fff7de'); text('本日休館', 176, 551, 16, '#c8442f'); }
+  const noren = (x, col, t) => { const sw = Math.sin(T * 1.6 + x) * 2.5; poly([[x - 36, 500], [x - 28, 486], [x + 28, 486], [x + 36, 500]], '#4a6180'); if (se === SEASON.winter) rr(x - 31, 480, 62, 9, 4, '#fff'); rr(x - 28, 504, 60, 6, 3, '#6a4636'); ['', '', ''].forEach((_, i) => { c.beginPath(); c.moveTo(x - 25 + i * 18, 509); c.lineTo(x - 8 + i * 18, 509); c.lineTo(x - 8 + i * 18 + sw, 553 + (i % 2) * 2); c.lineTo(x - 25 + i * 18 + sw, 553); c.closePath(); c.fillStyle = col; c.fill(); }); text(t, x + 1 + sw * .5, 541, 21, '#fff'); };
+  c.fillStyle = '#5a3b32'; c.fillRect(98, 508, 14, 132); c.fillRect(1078, 508, 14, 132); noren(62, '#2f5aa0', '宿'); noren(1127, '#d9483b', 'ゆ');
+  if (S.mode === 'closed') { line(140, 514, 166, 532, '#6a4636', 2); line(192, 514, 166, 532, '#6a4636', 2); rr(126, 530, 80, 30, 5, '#fff7de'); text('本日休館', 166, 551, 16, '#c8442f'); }
 }
 function furnitureFront(se) {
   // 帳場の机
@@ -250,7 +249,7 @@ function person(e, o) {   // o: {animal|human, coat, pose, name}
   const ac = mix(o.coat, '#000000', .1), hand = o.animal ? o.fur : (o.look === 'kappa' ? '#8fcf7e' : o.look === 'alien' ? '#b9e6a8' : '#ffdcc2'); let a1 = .5, a2 = -.5;
   if (on && YK.isWork(k)) { a1 = 1.3 + Math.sin(T * 7) * .5; a2 = -1.3 - Math.sin(T * 7 + 1) * .5; } if (on && (k === 'quirk' && e.id === 'koharu')) a2 = -2.6 + Math.sin(T * 9) * .4; if (k === 'wait' || k === 'hug') { a1 = 1.5; a2 = -1.5; } if (walking) { a1 = .5 + Math.sin(ph) * .5; a2 = -.5 + Math.sin(ph) * .5; }
   const arm = (d, a) => { c.save(); c.translate(x + d * 11, by - 24); c.rotate(a); rr(-4.5, 0, 9, 15, 4.5, ac); el(0, 16, 4, 4, hand); c.restore(); };
-  if (k === 'hug') { head(x, by - 42); lovotBody(x + 2, by + 2, T, { hug: true, shut: (T % 7) > 4 }); c.save(); [-1, 1].forEach(d => { c.save(); c.translate(x + d * 13, by - 22); c.rotate(d * .95); rr(-4.5, -3, 9, 19, 4.5, ac); c.restore(); }); c.restore(); if (Math.random() < .04) hearts.push({ x: x + (Math.random() - .5) * 40, y: by - 60, l: 1 }); }
+  if (k === 'hug') { head(x, by - 42); c.save(); c.translate(x + 1, by + 1); c.scale(.74, .74); lovotBody(0, 0, T, { hug: true, shut: (T % 7) > 4 }); c.restore(); c.save(); [-1, 1].forEach(d => { c.save(); c.translate(x + d * 15, by - 15); c.rotate(d * 1.15); rr(-4, -3, 8, 15, 4, ac); c.restore(); }); c.restore(); if (Math.random() < .04) hearts.push({ x: x + (Math.random() - .5) * 40, y: by - 60, l: 1 }); }
   else { arm(-1, a1); arm(1, a2); head(x, by - 42); }
   if (on) tool(k, x, by, e);
   if (o.look === 'boss' && k !== 'hug') { rr(x - 9, by - 27, 0, 0, 0); }
@@ -278,7 +277,7 @@ function propMid() {
   if (p === 'tanuki') for (let i = 0; i < 6; i++) { const x = -110 + i * 38, y = 692 - Math.abs(Math.sin(T * 4 + i)) * 6; el(x, 694, 14, 4, '#00000022'); el(x, y - 13, 15, 15, '#96806c'); el(x, y - 10, 10, 10, '#f0dfcb'); animalHead('tanuki', '#96806c', x, y - 38, 2); el(x, y - 58, 8, 4, '#79b36b', .3); }
   if (p === 'futon') { const x = 330 + Math.abs((T * 90) % 900 - 450), y = 427 - Math.abs(Math.sin(T * 9)) * 9; el(x - 14, 427, 4, 6, '#7c5140'); el(x + 14, 427, 4, 6, '#7c5140'); rr(x - 34, y - 32, 68, 27, 10, '#fff'); rr(x - 34, y - 30, 48, 25, 9, '#f28d9e'); el(x + 21, y - 18, 2.4, 3, '#444'); el(x + 29, y - 18, 2.4, 3, '#444'); text('いやだー', x, y - 42, 14, '#6a3328'); }
   if (p === 'manju') { const k = 1 + Math.sin(T * 1.6) * .025; el(705, 632, 96, 7, '#00000022'); c.beginPath(); c.ellipse(705, 628, 98 * k, 88 / k, 0, Math.PI, 0); c.closePath(); c.fillStyle = '#fff6e4'; c.fill(); el(705, 556, 34, 13, '#e6a35c'); face(705, 594, 2.2, '#5a3b32', 0); }
-  if (p === 'snowman') { const x = 60; el(x, 686, 34, 7, '#00000022'); el(x, 660, 29, 27, '#fff'); el(x, 620, 21, 20, '#fff'); face(x, 618, 1, '#3b2a2a', 0); poly([[x, 622], [x + 17, 626], [x, 628]], '#ff8a3c'); rr(x - 21, 636, 42, 7, 3, '#d9483b'); rr(x - 12, 588, 24, 15, 3, '#4d5f86'); rr(x + 26, 660, 20, 26, 4, '#a9765a'); }
+  if (p === 'snowman') { const x = 30; el(x, 686, 34, 7, '#00000022'); el(x, 660, 29, 27, '#fff'); el(x, 620, 21, 20, '#fff'); face(x, 618, 1, '#3b2a2a', 0); poly([[x, 622], [x + 17, 626], [x, 628]], '#ff8a3c'); rr(x - 21, 636, 42, 7, 3, '#d9483b'); rr(x - 12, 588, 24, 15, 3, '#4d5f86'); rr(x + 26, 660, 20, 26, 4, '#a9765a'); }
   if (p === 'bell') { const s = Math.sin(T * 1.4) * .06; c.save(); c.translate(1168, 470); c.rotate(s); line(0, -20, 0, 0, '#54474a', 4); c.beginPath(); c.moveTo(-26, 60); c.quadraticCurveTo(-26, 0, 0, 0); c.quadraticCurveTo(26, 0, 26, 60); c.closePath(); c.fillStyle = '#6f8f78'; c.fill(); c.restore(); rr(1126, 440, 84, 9, 3, '#7c5140'); text('ごぉーん', 1168 + Math.sin(T) * 6, 425, 17, '#fff'); }
 }
 function propBath() { if (!S.prop || S.prop.k !== 'monkey') return; [[1225, 1], [1256, .72]].forEach(([x, k], i) => { c.save(); c.translate(x, 645 + Math.sin(T * 1.5 + i)); c.scale(k, k); [-1, 1].forEach(d => el(d * 18, 0, 6, 6, '#c98f6b')); el(0, 0, 18, 17, '#a57552'); el(0, 3, 13, 12, '#ff9d8a'); face(0, 1, .9, '#3b2a2a', 2, 0); rr(-9, -24, 18, 8, 3, '#fff'); c.restore(); }); }
@@ -288,7 +287,7 @@ function puff(x, y, k = 1) { if (puffs.length < 90) puffs.push({ x, y, k, l: 0, 
 function air(dt) {
   if (Math.random() < dt * 9) puff(1200 + Math.random() * 260, 640, 1); if (Math.random() < dt * 1.6) puff(900, 118, .8);
   for (let i = puffs.length - 1; i >= 0; i--) { const p = puffs[i]; p.l += dt / p.d; if (p.l >= 1) { puffs.splice(i, 1); continue; } c.globalAlpha = Math.sin(p.l * Math.PI) * .34; const r = (12 + p.l * 40) * p.k; el(p.x + Math.sin(p.s + p.l * 4) * 22 * p.k, p.y - p.l * 170 * p.k, r, r * .8, '#fff'); } c.globalAlpha = 1;
-  for (let i = hearts.length - 1; i >= 0; i--) { const h = hearts[i]; h.l -= dt * .55; h.y -= dt * 34; if (h.l <= 0) { hearts.splice(i, 1); continue; } c.globalAlpha = h.l; const s = 6; el(h.x - s * .5, h.y, s * .62, s * .62, '#ff6b88'); el(h.x + s * .5, h.y, s * .62, s * .62, '#ff6b88'); poly([[h.x - s * 1.05, h.y + 1.5], [h.x + s * 1.05, h.y + 1.5], [h.x, h.y + s * 1.5]], '#ff6b88'); } c.globalAlpha = 1;
+  for (let i = hearts.length - 1; i >= 0; i--) { const h = hearts[i]; h.l -= dt * .55; h.y -= dt * 34; if (h.l <= 0) { hearts.splice(i, 1); continue; } c.globalAlpha = h.l; const s = 6; c.beginPath(); c.moveTo(h.x, h.y + s * 1.4); c.bezierCurveTo(h.x - s * 2.1, h.y, h.x - s, h.y - s * 1.5, h.x, h.y - s * .4); c.bezierCurveTo(h.x + s, h.y - s * 1.5, h.x + s * 2.1, h.y, h.x, h.y + s * 1.4); c.fillStyle = '#ff6b88'; c.fill(); } c.globalAlpha = 1;
 }
 function weather(dt, se) {
   const w = S.weather, n = calm ? 0 : { snow: 90, petal: 34, leaf: 26, rain: 110 }[w] || (YK.date().season === 'summer' && night > .5 ? 20 : 0);
@@ -323,7 +322,7 @@ YK.draw = dt => {
   c.setTransform(dpr, 0, 0, dpr, 0, 0); sky();
   c.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (vw / 2 - cam.x * cam.z), dpr * (vh / 2 - cam.y * cam.z));
   heavens(se); outside(se); bathBack(se);
-  if (night > 0) { c.globalAlpha = night * .46; c.fillStyle = '#1d2458'; c.fillRect(-1400, -900, 4400, 3000); c.globalAlpha = 1; glow(59, 540, 110, '#ffdf86', night * .6); glow(1124, 592, 120, '#ffdf86', night * .8); if (S.lv.bath >= 2) { glow(1196, 590, 130, '#ffdf86', night * .75); glow(1486, 590, 130, '#ffdf86', night * .75); } glow(1330, 640, 190, '#aef0e4', night * .28); }
+  if (night > 0) { c.globalAlpha = night * .46; c.fillStyle = '#1d2458'; c.fillRect(-1400, -900, 4400, 3000); c.globalAlpha = 1; glow(-33, 540, 110, '#ffdf86', night * .6); glow(1172, 590, 120, '#ffdf86', night * .8); if (S.lv.bath >= 2) { glow(1486, 590, 130, '#ffdf86', night * .75); } glow(1330, 640, 190, '#aef0e4', night * .28); }
   propBack(); building(se); light();
   const ppl = [];
   S.guests.forEach(g => { const G = YK.guestByK[g.k]; ppl.push([g, { look: G.look, coat: G.cloth, seed: g.id * 1.3, z: 2 }]); });
@@ -337,11 +336,13 @@ YK.draw = dt => {
   const l = S.lovot, d = disp.lovot || (disp.lovot = { x: l.x, y: G0 }), k = 1 - Math.pow(.0002, dt), ly = (l.cl != null ? G0 - (G0 - F1) * l.cl : l.fl ? F1 : G0) + (l.fl || l.cl != null ? 0 : 5); d.x += (l.x - d.x) * k; d.y += (ly - d.y) * k;
   if (S.hugging) { d.x = disp.boss.x; d.top = (disp.boss.top || 0) - 6; } else { d.top = d.y - 62; const ch = l.act && l.act.k === 'charge' && l.act.on; lovotBody(d.x, d.y - (ch ? 6 : 0), T, { shut: ch, want: l.act && l.act.k === 'come' }); if (ch) zzz(d.x, d.y - 60); }
   air(calm ? 0 : dt); bubbles(dt);
-  c.setTransform(dpr, 0, 0, dpr, 0, 0); weather(dt, se);
+  // 雪や花びらは建物の外だけに降らせる
+  c.save(); c.beginPath(); c.rect(-1400, -2000, 4400, 5000); c.moveTo(98, 262); c.lineTo(98, 648); c.lineTo(1092, 648); c.lineTo(1092, 262); c.closePath(); c.clip('evenodd');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); weather(dt, se); c.restore();
 };
-function limit() { const hw = vw / 2 / cam.z, a = -140, b = 1720; cam.x = hw * 2 > b - a ? (a + b) / 2 : Math.max(a + hw, Math.min(b - hw, cam.x)); const base = 832 - vh / 2 / cam.z; cam.y = vh / cam.z < 560 ? 700 - vh / 2 / cam.z : base; if (vh / cam.z > 1050) cam.y = 420 + (vh / cam.z - 1050) * .1; }
+function limit() { const hw = vw / 2 / cam.z, a = -210, b = 1720; cam.x = hw * 2 > b - a ? (a + b) / 2 : Math.max(a + hw, Math.min(b - hw, cam.x)); const base = 832 - vh / 2 / cam.z; cam.y = vh / cam.z < 560 ? 700 - vh / 2 / cam.z : base; if (vh / cam.z > 1050) cam.y = 420 + (vh / cam.z - 1050) * .1; }
 YK.zoomTo = (z, keep) => { cam.z = Math.max(Math.min(vw / 1860, 1), Math.min(1.7, z)); if (!keep) cam.tx = null; };
-YK.fit = () => { const wide = vw / 1700; YK.zoomTo(Math.min(vh / 740, Math.max(wide * 1.1, .56))); cam.x = 760; };
+YK.fit = () => { const wide = vw / 1700; YK.zoomTo(Math.min(vh / 740, Math.max(wide, .56))); cam.x = 760; };
 YK.resize = () => { dpr = Math.min(2, devicePixelRatio || 1); const r = cv.getBoundingClientRect(); vw = r.width || 1; vh = r.height || 1; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); };
 YK.initScene = canvas => { cv = canvas; c = cv.getContext('2d'); YK.resize(); YK.fit(); };
 YK.view = () => ({ vw, vh });

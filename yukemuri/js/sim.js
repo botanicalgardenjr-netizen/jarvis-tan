@@ -13,7 +13,7 @@ const range = (a, b) => a + rnd() * (b - a);
 
 /* ---- 場所。fl:0=一階 1=二階 ---- */
 const P = {
-  out: { x: -60, fl: 0 }, gate: { x: 50, fl: 0 }, desk: { x: 262, fl: 0 }, lobby: { x: 185, fl: 0 }, sofa: { x: 372, fl: 0 },
+  out: { x: -210, fl: 0 }, gate: { x: -30, fl: 0 }, desk: { x: 262, fl: 0 }, lobby: { x: 185, fl: 0 }, sofa: { x: 372, fl: 0 },
   nest: { x: 405, fl: 0 }, dining: { x: 700, fl: 0 }, kitchen: { x: 965, fl: 0 }, garden: { x: 1140, fl: 0 }, bath: { x: 1330, fl: 0 }, view: { x: 1530, fl: 0 },
   room0: { x: 185, fl: 1 }, room1: { x: 335, fl: 1 }, room2: { x: 635, fl: 1 }, room3: { x: 785, fl: 1 }, lounge: { x: 970, fl: 1 }, landing: { x: 485, fl: 1 },
 };
