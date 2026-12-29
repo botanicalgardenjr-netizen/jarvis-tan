@@ -66,7 +66,7 @@ const PANEL = {
     const [t, msg] = balance(s), rows = [
       ['お客さんの幸せ', s.guest, 'a', s.guest > 75 ? '帰り道、振り返る人が増えました' : s.guest > 55 ? 'ほっとした顔が見えます' : 'お茶をもう一杯すすめたいところ'],
       ['働くみんなの幸せ', s.staff, 'y', s.fat > 62 ? '疲れがたまっています。休みを増やしても' : s.staff > 75 ? '鼻歌が三か所から聞こえます' : 'まずまずの足どりです'],
-      ['施設長の幸せ', s.boss, '', s.boss > 80 ? '茶柱が立ちました' : s.boss > 60 ? 'おおむね、ごきげんです' : 'LOVOTがこちらを見ています'],
+      ['施設長の幸せ', s.boss, '', s.boss > 80 ? '茶柱が立ちました' : s.boss > 60 ? 'おおむね、ごきげんです' : 'もちみみがこちらを見ています'],
       ['宿がつづく力', s.sustain, 'm', s.cash < 25 ? 'お財布がやせてきました。組数や施設の出費をみなおしても' : 'お金と体力と建物の、無理のなさです']];
     return `<div class="bath"><strong>${t}<small>℃</small></strong><p>宿の湯加減<br><b>${msg}</b></p></div>
       <div class="card">${rows.map(r => `<div class="between"><b>${r[0]}</b><b>${Math.round(r[1])}</b></div>${bar(r[1], r[2])}<p class="sub" style="margin:-4px 0 10px">${r[3]}</p>`).join('')}</div>
@@ -98,7 +98,7 @@ const PANEL = {
       <h2>手を入れる</h2>${Object.entries(YK.UPGRADES).map(([k, u]) => { const lv = S.lv[k]; return `<div class="card"><div class="between"><b>${u.name}</b><span class="sub">${u.lv[lv - 1]}</span></div>${lv < 3 ? `<p class="sub">次は「${u.lv[lv]}」。${u.note}。</p><div class="opts">${b('up', k, false, `手を入れる ${yen(u.cost[lv])}`, S.money < u.cost[lv])}</div>` : '<p class="sub">とても居心地がよくなりました。</p>'}</div>`; }).join('')}
       ${mods.length ? `<h2>いま続いていること</h2><div class="card">${mods.map(([k, d]) => `<div class="between"><b>${YK.MODS[k].name}</b><span class="sub">あと${d}日</span></div>`).join('')}</div>` : ''}
       ${S.loan > 0 ? `<div class="card"><b>頼母子講への返済 のこり${yen(S.loan)}</b><p class="sub">無利子。お財布に余裕のある日に、少しずつ返します。</p></div>` : ''}
-      <h2>LOVOT</h2><div class="card"><div class="row">${pic('lovot')}<div class="g"><label for="lname" class="sub">なまえ</label><br><input id="lname" maxlength="8" value="${esc(S.lovot.name)}" style="width:100%;min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:4px 10px;background:#fff"></div></div><div class="between" style="margin-top:8px"><b>なかよし</b><b>${Math.round(S.love)}</b></div>${bar(S.love, 'a')}<p class="sub">今日の抱っこは${Math.round(S.hugMin)}分。効率は測っていません。</p><div class="opts">${['もも', 'そら', 'ゆず', 'わかば'].map((t, i) => b('suit', i, (S.lovot.suit || 0) === i, t)).join('')}</div></div>
+      <h2>もちみみ</h2><div class="card"><div class="row">${pic('mimi')}<div class="g"><label for="lname" class="sub">なまえ</label><br><input id="lname" maxlength="8" value="${esc(S.mimi.name)}" style="width:100%;min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:4px 10px;background:#fff"></div></div><div class="between" style="margin-top:8px"><b>なかよし</b><b>${Math.round(S.love)}</b></div>${bar(S.love, 'a')}<p class="sub">今日の抱っこは${Math.round(S.hugMin)}分。効率は測っていません。どこかの星から来たらしく、耳がとても長いです。</p><p class="sub" style="margin-top:8px">首巻きの色</p><div class="opts">${['もも', 'そら', 'ゆず', 'わかば'].map((t, i) => b('suit', i, (S.mimi.suit || 0) === i, t)).join('')}</div></div>
       <h2>はじめから</h2><div class="card"><div class="opts"><button data-a="title" id="title">タイトルにもどる</button></div></div>`;
   },
   log(S) {
@@ -113,7 +113,7 @@ function render(force) {
   $('openstate').textContent = MODE[S.mode]; $('openstate').className = S.mode === 'closed' ? 'closed' : '';
   document.querySelectorAll('[data-sp]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sp === speed));
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
-  const want = S.hugging || (S.lovot.act && S.lovot.act.k === 'come' && S.lovot.user); $('hug').textContent = S.hugging ? `${S.lovot.name}をおろす` : want ? '走ってきます…' : `${S.lovot.name}を抱っこ`; $('hug').setAttribute('aria-pressed', !!S.hugging);
+  const want = S.hugging || (S.mimi.act && S.mimi.act.k === 'come' && S.mimi.user); $('hug').textContent = S.hugging ? `${S.mimi.name}をおろす` : want ? 'よちよち急いでいます…' : `${S.mimi.name}を抱っこ`; $('hug').setAttribute('aria-pressed', !!S.hugging);
   who();
   if (!force && (held || document.activeElement === $('lname'))) return;
   const html = PANEL[tab](S, YK.stats()); if (html === lastHtml) return; lastHtml = html;
@@ -122,8 +122,8 @@ function render(force) {
 function who() {
   const S = YK.S, w = $('who'); if (sel == null) { w.hidden = true; return; }
   let id = sel, n, r, a; const g = S.guests.find(g => String(g.id) === sel);
-  if (sel === 'boss') { n = '施設長'; r = 'あなたです'; a = S.bossA; } else if (sel === 'lovot') { n = S.lovot.name; r = `LOVOT・なかよし${Math.round(S.love)}`; a = S.lovot; } else if (g) { id = g.k; n = YK.guestByK[g.k].name; r = `お目当ては${YK.WANT[g.want]}・満足${Math.round(g.sat)}`; a = g; } else { a = S.staff.find(s => s.id === sel); if (!a || a.away) { sel = null; w.hidden = true; return; } n = YK.staffById[sel].name; r = `${YK.staffById[sel].role}・気分${Math.round(a.joy)}・疲れ${Math.round(a.fat)}`; }
-  const act = a.act, h = `<button class="x" data-a="nowho" aria-label="とじる">×</button><div class="row">${pic(id)}<div class="g"><b>${esc(n)}</b><p class="sub">${r}</p></div></div><p style="margin-top:6px">${S.hugging && sel === 'lovot' ? '抱っこされて、うっとり' : act ? `${esc(act.label)}${act.on ? '' : `(${YK.PLACE_NAME[act.p]}へ移動中)`}` : 'ひと息ついている'}</p>`;
+  if (sel === 'boss') { n = '施設長'; r = 'あなたです'; a = S.bossA; } else if (sel === 'mimi') { n = S.mimi.name; r = `もちみみ・なかよし${Math.round(S.love)}`; a = S.mimi; } else if (g) { id = g.k; n = YK.guestByK[g.k].name; r = `お目当ては${YK.WANT[g.want]}・満足${Math.round(g.sat)}`; a = g; } else { a = S.staff.find(s => s.id === sel); if (!a || a.away) { sel = null; w.hidden = true; return; } n = YK.staffById[sel].name; r = `${YK.staffById[sel].role}・気分${Math.round(a.joy)}・疲れ${Math.round(a.fat)}`; }
+  const act = a.act, h = `<button class="x" data-a="nowho" aria-label="とじる">×</button><div class="row">${pic(id)}<div class="g"><b>${esc(n)}</b><p class="sub">${r}</p></div></div><p style="margin-top:6px">${S.hugging && sel === 'mimi' ? '抱っこされて、うっとり' : act ? `${esc(act.label)}${act.on ? '' : `(${YK.PLACE_NAME[act.p]}へ移動中)`}` : 'ひと息ついている'}</p>`;
   if (w._h !== h) { w._h = h; w.innerHTML = h; } w.hidden = false;
 }
 
@@ -138,7 +138,7 @@ const ACT = {
   praise(b) { YK.praise(b.dataset.s); pluck(4); }, rest(b) { YK.restNext(b.dataset.s); }, find(b) { sel = b.dataset.s; YK.cam.auto = false; YK.look(sel); },
   tm(b) { YK.set('tomorrow', b.dataset.v); if (b.dataset.v === 'closed') toast('あしたは休館にします。看板を裏返す係に、全員が立候補しました。'); },
   pace(b) { YK.set('pace', b.dataset.v); }, limit(b) { YK.set('limit', +b.dataset.v); }, wd(b) { YK.set('closedWd', +b.dataset.v); }, auto() { YK.set('auto', !YK.S.auto); }, ord(b) { YK.order(b.dataset.v); },
-  up(b) { if (YK.upgrade(b.dataset.v)) { toast(`${YK.UPGRADES[b.dataset.v].name}に手を入れました。`); pluck(6); } }, suit(b) { YK.S.lovot.suit = +b.dataset.v; },
+  up(b) { if (YK.upgrade(b.dataset.v)) { toast(`${YK.UPGRADES[b.dataset.v].name}に手を入れました。`); pluck(6); } }, suit(b) { YK.S.mimi.suit = +b.dataset.v; },
   title() { save(); playing = false; document.body.className = 'title'; $('cont').hidden = false; $('who').hidden = true; sel = null; YK.resize(); YK.cam.auto = YK.cam.title = true; },
 };
 document.addEventListener('click', e => {
@@ -151,7 +151,7 @@ addEventListener('pointerdown', e => { held = $('panel').contains(e.target); });
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
 $('sheet').addEventListener('change', e => { if (e.target.dataset.n) { draft[e.target.dataset.n] = e.target.checked; openNY(true); } });
 $('sheet').addEventListener('keydown', e => { if (e.key !== 'Tab') return; const f = [...$('sheet').querySelectorAll('button,input')]; if (!f.length) return; if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === $('sheet'))) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { f[0].focus(); e.preventDefault(); } });
-$('panel').addEventListener('change', e => { if (e.target.id === 'lname') { YK.S.lovot.name = e.target.value.trim() || 'ゆず'; } });
+$('panel').addEventListener('change', e => { if (e.target.id === 'lname') { YK.S.mimi.name = e.target.value.trim() || 'ゆず'; } });
 const hug = () => { YK.hug(); YK.look('boss'); render(true); }; $('hug').onclick = hug;
 $('zin').onclick = () => YK.zoomTo(YK.cam.z * 1.25); $('zout').onclick = () => YK.zoomTo(YK.cam.z / 1.25);
 const watch = on => { document.body.classList.toggle('watch', on); $('watch').textContent = on ? '帳場にもどる' : '眺める'; YK.cam.auto = on; if (on) sel = null; YK.resize(); YK.fit(); };
@@ -159,7 +159,7 @@ $('watch').onclick = () => watch(!document.body.classList.contains('watch'));
 const cv = $('cv'); let drag = null;
 cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, x0: e.clientX, y0: e.clientY, cx: YK.cam.x }; YK.cam.drag = true; YK.cam.tx = null; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => { if (drag) YK.cam.x = drag.cx - (e.clientX - drag.x) / YK.cam.z; });
-const drop = e => { if (drag && e.type === 'pointerup' && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 7 && playing) { const r = cv.getBoundingClientRect(); sel = YK.hit(e.clientX - r.left, e.clientY - r.top); if (sel === 'lovot') pluck(4); who(); } drag = null; YK.cam.drag = false; };
+const drop = e => { if (drag && e.type === 'pointerup' && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 7 && playing) { const r = cv.getBoundingClientRect(); sel = YK.hit(e.clientX - r.left, e.clientY - r.top); if (sel === 'mimi') pluck(4); who(); } drag = null; YK.cam.drag = false; };
 cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
 cv.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) YK.cam.x += e.deltaX / YK.cam.z; else YK.zoomTo(YK.cam.z * Math.exp(-e.deltaY * .0012)); }, { passive: false });
 addEventListener('keydown', e => {

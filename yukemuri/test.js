@@ -24,7 +24,7 @@ for (const [t, set] of [['prop', YK.PROPOSALS], ['odd', YK.ODD]]) for (const k i
   const m = set[k].c[i][2].mod; if (m) assert.ok(YK.MODS[m[0]]); YK.tick(3000);
 }
 
-// LOVOTの抱っこ・解除
+// もちみみの抱っこ・解除
 { const S = YK.newGame({ seed: 4 }); YK.tick(60); YK.hug(); YK.tick(80); assert.ok(S.hugging && S.stamps.hug != null); const b = S.boss; YK.tick(60); assert.ok(S.boss > b); YK.hug(); assert.ok(!S.hugging); }
 
 // 休暇: その日は不在で、翌朝帰ってくる
@@ -38,4 +38,9 @@ for (const [t, set] of [['prop', YK.PROPOSALS], ['odd', YK.ODD]]) for (const k i
 
 // 途中の記録から、同じ続きが遊べる
 { YK.newGame({ seed: 8 }); YK.tick(5000); const s = JSON.stringify(YK.S); YK.tick(3000); const a = JSON.stringify(YK.S); YK.load(JSON.parse(s)); YK.tick(3000); assert.equal(JSON.stringify(YK.S), a); }
+// もちみみ: お客さんが着く間は玄関で抱っこ待ち。余白のある日は畳でぺたーん。夜は耳のおふとん
+{ const S = YK.newGame({ seed: 9 }), seen = {}; for (let i = 0; i < 6000; i++) { YK.tick(4); const m = S.mimi.act; if (m && m.on) { seen[m.k] = 1; if (m.k === 'greet') assert.ok(S.guests.some(g => g.phase === 'in')); if (m.k === 'flop') assert.ok(m.p.startsWith('room')); } } assert.ok(seen.greet && seen.flop && seen.doze && seen.roam); }
+
+// 以前の記録も引き継げる
+{ YK.newGame({ seed: 8 }); YK.S.mimi.name = 'ぽ'; const old = JSON.parse(JSON.stringify(YK.S).replace(/mimi/g, 'lovot').replace(/もちみみ/g, 'LOVOT')); const S = YK.load(old); assert.equal(S.mimi.name, 'ぽ'); assert.ok(!JSON.stringify(S).includes('LOVOT')); YK.tick(3000); }
 console.log('すべて通りました');
