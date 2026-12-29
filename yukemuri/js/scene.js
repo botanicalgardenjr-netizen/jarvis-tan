@@ -263,14 +263,13 @@ function humanHead(o, x, y, shut) {
 const MILK = '#e6ccb0', MILK2 = '#d3b393', PEACH = '#ffc9cb';
 function ear(x, y, d, rot) {           // d: -1 左 / 1 右
   c.save(); c.translate(x, y); c.scale(d, 1); c.rotate(-rot);
-  c.beginPath(); c.moveTo(-5, -3); c.bezierCurveTo(9, -13, 23, -5, 25, 13); c.bezierCurveTo(27, 27, 29, 41, 19, 45); c.bezierCurveTo(8, 48, 5, 36, 7, 24); c.bezierCurveTo(8, 14, 4, 8, -5, 6); c.closePath(); c.fillStyle = MILK2; c.fill();
-  c.beginPath(); c.moveTo(10, 3); c.bezierCurveTo(19, 5, 20, 17, 21, 27); c.bezierCurveTo(22, 36, 20, 41, 16, 41); c.bezierCurveTo(10, 41, 10, 32, 11, 24); c.bezierCurveTo(12, 15, 12, 9, 10, 3); c.closePath(); c.fillStyle = PEACH; c.fill();
+  el(4, 25, 8.6, 27.5, MILK2, -.13); el(4.4, 27, 4.5, 20.5, PEACH, -.13);   // 頭の横から、すとんと落ちる細長い耳
   c.restore();
 }
 function mimiFace(x, y, shut) {
-  if (shut) { c.strokeStyle = '#4a3431'; c.lineWidth = 2; c.lineCap = 'round'; [-9, 9].forEach(d => { c.beginPath(); c.arc(x + d, y - 1, 4, .1 * Math.PI, .9 * Math.PI); c.stroke(); }); }
-  else [-9, 9].forEach(d => { el(x + d, y, 5.2, 6.6, '#1d161c', d * -.02); el(x + d - 1.6, y - 2.6, 2, 2.3, '#fff'); el(x + d + 1.7, y + 2.6, 1, 1.1, '#cbb8d8'); });
-  const a = c.globalAlpha; c.globalAlpha = a * .6; el(x - 14.5, y + 7, 3.2, 2, '#ff9d9d'); el(x + 14.5, y + 7, 3.2, 2, '#ff9d9d'); c.globalAlpha = a;
+  if (shut) { c.strokeStyle = '#4a3431'; c.lineWidth = 2; c.lineCap = 'round'; [-8, 8].forEach(d => { c.beginPath(); c.arc(x + d, y - 1, 3.4, .1 * Math.PI, .9 * Math.PI); c.stroke(); }); }
+  else [-8, 8].forEach(d => { el(x + d, y, 3.3, 4.1, '#2b2430'); el(x + d - 1, y - 1.6, 1.3, 1.4, '#fff'); });
+  const a = c.globalAlpha; c.globalAlpha = a * .6; el(x - 13.5, y + 6, 3.4, 2.1, '#ff9d9d'); el(x + 13.5, y + 6, 3.2, 2, '#ff9d9d'); c.globalAlpha = a;
   el(x, y + 5.4, 1.9, 1.3, '#a8706a'); c.beginPath(); c.arc(x - 1.7, y + 7.4, 1.7, 0, Math.PI); c.moveTo(x + 3.4, y + 7.4); c.arc(x + 1.7, y + 7.4, 1.7, 0, Math.PI); c.strokeStyle = '#8a5a52'; c.lineWidth = 1.1; c.stroke();
 }
 const starMark = (x, y) => [[0, -2.6], [-4, 1], [4, 1]].forEach(p => el(x + p[0], y + p[1], 1.5, 1.5, '#fff6df'));   // ひたいの三つ星
@@ -294,11 +293,11 @@ function mimiBody(x, y, t, o = {}) {
   c.save(); c.translate(x, y); c.rotate(w * .075); if (!hug) c.translate(0, -Math.abs(w) * 2 + Math.sin(t * 2.4) * .4);
   if (!hug) [-1, 1].forEach(d => el(d * 7, -2 - Math.max(0, d * w) * 3, 6.4, 4, MILK2));
   el(0, -12, 14, 12.5, MILK); el(0, -9.5, 8.5, 8.5, '#fff3e2');
-  ear(-12, -48, -1, flap); ear(12, -48, 1, flap);
+  ear(-18, -56, -1, flap); ear(18, -56, 1, flap);
   if (!hug) [-1, 1].forEach(d => { const up = o.want ? 1.95 + Math.sin(t * 5) * .12 : .55 + w * d * .3; c.save(); c.translate(d * 11, -18); c.rotate(-d * up); el(0, 6, 4, 7.5, MILK); el(0, 11, 3, 2.6, '#fff3e2'); c.restore(); });
   rr(-10, -23, 20, 6, 3, scarf); poly([[3, -19], [11, -11], [2, -12]], scarf);
-  el(0, -37, 22.5, 18, MILK); el(0, -30, 13, 9, '#f3dfc8'); mimiFace(0, -35, shut); starMark(0, -48);
-  if (YK.nyIndex() === 2) { rr(-14, -62, 28, 11, 5, '#d8302f'); el(-7, -56, 3, 3, '#ffd34d'); el(7, -56, 3, 3, '#ffd34d'); rr(-9, -52, 18, 3, 1, '#fff'); }
+  el(0, -40, 23.5, 20, MILK2); el(-.8, -41, 22.4, 18.8, MILK); mimiFace(0, -39, shut); starMark(0, -52);
+  if (YK.nyIndex() === 2) { rr(-14, -67, 28, 11, 5, '#d8302f'); el(-7, -61, 3, 3, '#ffd34d'); el(7, -61, 3, 3, '#ffd34d'); rr(-9, -57, 18, 3, 1, '#fff'); }
   c.restore();
 }
 function person(e, o) {   // o: {animal|human, coat, pose, name}
@@ -412,7 +411,7 @@ YK.draw = dt => {
   const l = S.mimi, d = disp.mimi || (disp.mimi = { x: l.x, y: G0 }), k = 1 - Math.pow(.0002, dt), ly = (l.cl != null ? G0 - (G0 - F1) * l.cl : l.fl ? F1 : G0) + (l.fl || l.cl != null ? 0 : 5); d.x += (l.x - d.x) * k; d.y += (ly - d.y) * k;
   if (S.hugging) { d.x = disp.boss.x; d.top = (disp.boss.top || 0) - 6; } else { const a = l.act || {}, on = a.on, pose = on && a.k === 'flop' ? 'flop' : on && a.k === 'doze' ? 'doze' : a.k && !on ? 'walk' : 'stand';
     const want = a.k === 'come' || (a.k === 'greet' && on), petted = S.staff.some(e => !e.away && e.act && e.act.k === 'pet' && e.act.on && Math.abs(e.x - l.x) < 60 && e.fl === l.fl);
-    d.top = d.y - (pose === 'flop' || pose === 'doze' ? 34 : 64); mimiBody(d.x, d.y - (pose === 'doze' ? 5 : 0), T, { pose, want, happy: want || petted }); if (pose === 'doze') zzz(d.x, d.y - 34); }
+    d.top = d.y - (pose === 'flop' || pose === 'doze' ? 34 : 68); mimiBody(d.x, d.y - (pose === 'doze' ? 5 : 0), T, { pose, want, happy: want || petted }); if (pose === 'doze') zzz(d.x, d.y - 34); }
   air(calm ? 0 : dt); bubbles(dt);
   // 雪や花びらは建物の外だけに降らせる
   c.save(); c.beginPath(); c.rect(-1400, -2000, 4400, 5000); c.moveTo(98, 262); c.lineTo(98, 648); c.lineTo(1092, 648); c.lineTo(1092, 262); c.closePath(); c.clip('evenodd');
